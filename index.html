@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>AEGIS ORB — Smart Security Console</title>
+<style>
+  :root {
+    --bg: #080b10;
+    --panel: rgba(16, 22, 32, 0.86);
+    --panel-2: rgba(22, 30, 44, 0.72);
+    --border: rgba(255, 255, 255, 0.08);
+    --text: #e9eef6;
+    --muted: #8494ad;
+    --accent: #f5a623;       /* Armed default: Warm Amber */
+    --accent-rgb: 245, 166, 35;
+    --danger: #ff3b5c;
+    --success: #22d38a;
+    --cyan: #22d3ee;
+    --purple: #a78bfa;
+    --radius: 14px;
+    --font: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  /* Reactive Theme Modes */
+  body[data-mode="STANDBY"]  { --accent: #60a5fa; --accent-rgb: 96, 165, 250; }
+  body[data-mode="ARMED"]    { --accent: #f5a623; --accent-rgb: 245, 166, 35; }
+  body[data-mode="SILENT"]   { --accent: #22d3ee; --accent-rgb: 34, 211, 238; }
+  body[data-mode="KNOCK"]    { --accent: #a78bfa; --accent-rgb: 167, 139, 250; }
+  body[data-mode="LOCKDOWN"] { --accent: #ff3b5c; --accent-rgb: 255, 59, 92; }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    width: 100%; height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    overflow: hidden;
+  }
+
+  /* Subtle luxury ambient glow & tactical grid */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(circle at 15% 15%, rgba(var(--accent-rgb), 0.14), transparent 45%),
+      radial-gradient(circle at 85% 85%, rgba(var(--accent-rgb), 0.08), transparent 45%),
+      linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    pointer-events: none;
+    z-index: 0;
+    transition: background 0.4s ease;
+  }
+
+  /* Outer glowing bezel border mimicking the physical console */
+  .console-frame {
+    position: relative; z-index: 1;
+    width: 100%; height: 100%;
+    display: grid;
+    grid-template-rows: 62px 1fr 54px;
+    border: 2px solid rgba(var(--accent-rgb), 0.45);
+    box-shadow: inset 0 0 28px rgba(var(--accent-rgb), 0.12);
+    transition: border-color 0.35s ease, box-shadow 0.35s ease;
+  }
+
+  body[data-mode="LOCKDOWN"] .console-frame {
+    animation: lockdownPulse 1.6s infinite;
+  }
+  @keyframes lockdownPulse {
+    0%, 100% { box-shadow: inset 0 0 24px rgba(255, 59, 92, 0.18); border-color: rgba(255, 59, 92, 0.55); }
+    50%      { box-shadow: inset 0 0 54px rgba(255, 59, 92, 0.42); border-color: rgba(255, 59, 92, 0.95); }
+  }
+
+  /* HEADER */
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 20px;
+    background: rgba(10, 14, 22, 0.9);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+  }
+
+  .brand {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .brand-logo {
+    width: 34px; height: 34px; border-radius: 9px;
+    border: 1.5px solid rgba(var(--accent-rgb), 0.7);
+    background: rgba(var(--accent-rgb), 0.14);
+    display: grid; place-items: center;
+    box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.28);
+  }
+  .brand-logo svg { width: 20px; height: 20px; stroke: var(--accent); fill: none; stroke-width: 2; }
+  .brand-title { font-size: 16px; font-weight: 700; letter-spacing: 2.4px; }
+  .brand-sub { font-size: 10px; color: var(--muted); letter-spacing: 1.4px; text-transform: uppercase; margin-top: 1px; }
+
+  .header-right { display: flex; align-items: center; gap: 12px; }
+
+  .pill-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 11px; border-radius: 999px;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.8px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .pill-badge.live { color: var(--success); border-color: rgba(34,211,138,0.3); background: rgba(34,211,138,0.08); }
+  .pill-badge.demo { color: var(--cyan); border-color: rgba(34,211,238,0.3); background: rgba(34,211,238,0.08); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
+
+  .lang-switch {
+    display: flex; background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+  }
+  .lang-btn {
+    background: transparent; border: none; color: var(--muted);
+    padding: 5px 8px; font-size: 11px; font-weight: 700; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .lang-btn.active { background: rgba(var(--accent-rgb), 0.22); color: var(--accent); }
+
+  .clock {
+    font-variant-numeric: tabular-nums;
+    text-align: right; line-height: 1.15;
+  }
+  .clock-time { font-size: 16px; font-weight: 700; letter-spacing: 1px; }
+  .clock-label { font-size: 10px; color: var(--muted); letter-spacing: 1px; }
+
+  /* MAIN AREA */
+  main {
+    position: relative;
+    overflow: hidden;
+    padding: 16px 20px;
+  }
+
+  .view {
+    display: none;
+    width: 100%; height: 100%;
+    animation: fadeIn 0.22s ease;
+  }
+  .view.active { display: grid; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* CARDS */
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 15px 16px;
+    display: flex; flex-direction: column;
+    min-height: 0;
+  }
+  .card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .card-title {
+    font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+    text-transform: uppercase; color: var(--muted);
+  }
+
+  /* VIEW 1: DASHBOARD */
+  #view-dashboard {
+    grid-template-columns: 1.15fr 1fr;
+    gap: 16px;
+  }
+
+  .dash-left {
+    display: grid;
+    grid-template-rows: auto auto 1fr;
+    gap: 14px;
+    min-height: 0;
+  }
+
+  .status-hero {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 20px;
+    background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.16), rgba(16, 22, 32, 0.92));
+    border: 1px solid rgba(var(--accent-rgb), 0.42);
+    border-radius: var(--radius);
+  }
+  .status-label { font-size: 11px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; }
+  .status-value {
+    font-size: 34px; font-weight: 800; letter-spacing: 3px;
+    color: var(--accent);
+    text-shadow: 0 0 22px rgba(var(--accent-rgb), 0.45);
+    margin: 2px 0;
+  }
+  .status-desc { font-size: 12px; color: #c7d2e4; }
+
+  .lockdown-btn {
+    background: rgba(255, 59, 92, 0.16);
+    border: 1.5px solid rgba(255, 59, 92, 0.65);
+    color: #ff6b85;
+    padding: 12px 16px; border-radius: 12px;
+    font-size: 12px; font-weight: 800; letter-spacing: 1.4px;
+    cursor: pointer; text-transform: uppercase;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    transition: all 0.2s;
+  }
+  .lockdown-btn:hover, .lockdown-btn.active {
+    background: var(--danger); color: #fff;
+    box-shadow: 0 0 22px rgba(255, 59, 92, 0.55);
+  }
+
+  .mode-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+  }
+  .mode-btn {
+    background: var(--panel); border: 1px solid var(--border);
+    color: var(--muted); padding: 11px 8px; border-radius: 11px;
+    font-size: 11px; font-weight: 700; letter-spacing: 1px;
+    cursor: pointer; text-transform: uppercase;
+    display: flex; flex-direction: column; align-items: center; gap: 5px;
+    transition: all 0.2s;
+  }
+  .mode-btn:hover { border-color: rgba(255,255,255,0.22); color: var(--text); }
+  .mode-btn.active {
+    background: rgba(var(--accent-rgb), 0.18);
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.22);
+  }
+  .mode-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  .metrics-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+  }
+  .metric-box {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px 14px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .metric-lbl { font-size: 10px; color: var(--muted); letter-spacing: 1.2px; text-transform: uppercase; }
+  .metric-val { font-size: 22px; font-weight: 700; margin-top: 4px; }
+  .metric-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* RADAR PANEL */
+  .radar-card {
+    align-items: center; justify-content: space-between;
+    position: relative;
+  }
+  .radar-wrap {
+    position: relative;
+    width: 100%; flex: 1;
+    display: grid; place-items: center;
+    min-height: 0;
+  }
+  canvas#radar {
+    max-width: 100%; max-height: 100%;
+    cursor: crosshair;
+  }
+  .radar-legend {
+    display: flex; gap: 14px; flex-wrap: wrap; justify-content: center;
+    font-size: 11px; color: var(--muted); margin-top: 8px;
+  }
+  .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+
+  /* VIEW 2: PRESENCE / RADAR LIST */
+  #view-presence {
+    grid-template-columns: 1fr;
+  }
+  .scroll-list {
+    overflow-y: auto; flex: 1;
+    display: flex; flex-direction: column; gap: 8px;
+    padding-right: 4px;
+  }
+  .scroll-list::-webkit-scrollbar { width: 5px; }
+  .scroll-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.14); border-radius: 10px; }
+
+  .avatar-row {
+    display: grid;
+    grid-template-columns: 1.4fr 0.7fr 0.7fr 0.7fr auto;
+    align-items: center; gap: 10px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 11px; padding: 11px 14px;
+  }
+  .avatar-row.threat { border-color: rgba(255, 59, 92, 0.45); background: rgba(255, 59, 92, 0.08); }
+  .avatar-row.warn   { border-color: rgba(245, 166, 35, 0.45); background: rgba(245, 166, 35, 0.08); }
+  .avatar-name { font-weight: 700; font-size: 14px; }
+  .avatar-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .tag {
+    display: inline-block; padding: 3px 8px; border-radius: 6px;
+    font-size: 10px; font-weight: 700; letter-spacing: 0.7px; text-transform: uppercase;
+  }
+  .tag-ok     { background: rgba(34,211,138,0.14); color: var(--success); }
+  .tag-warn   { background: rgba(245,166,35,0.16); color: #f5a623; }
+  .tag-danger { background: rgba(255,59,92,0.18);  color: var(--danger); }
+  .tag-lurk   { background: rgba(34,211,238,0.16); color: var(--cyan); }
+
+  .btn-group { display: flex; gap: 6px; }
+  .btn {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 7px 11px; border-radius: 8px;
+    font-size: 11px; font-weight: 700; cursor: pointer;
+    transition: all 0.18s;
+  }
+  .btn:hover { background: rgba(255,255,255,0.13); border-color: rgba(255,255,255,0.22); }
+  .btn-accent { background: rgba(var(--accent-rgb), 0.2); border-color: var(--accent); color: var(--accent); }
+  .btn-accent:hover { background: var(--accent); color: #080b10; }
+  .btn-danger { background: rgba(255,59,92,0.16); border-color: rgba(255,59,92,0.5); color: #ff6b85; }
+  .btn-danger:hover { background: var(--danger); color: #fff; }
+  .btn-success { background: rgba(34,211,138,0.14); border-color: rgba(34,211,138,0.45); color: var(--success); }
+
+  /* VIEW 3: ACCESS LISTS */
+  #view-access {
+    grid-template-columns: 1fr 310px;
+    gap: 16px;
+  }
+  .subtabs { display: flex; gap: 8px; margin-bottom: 12px; }
+  .subtab {
+    padding: 8px 14px; border-radius: 9px; border: 1px solid var(--border);
+    background: rgba(255,255,255,0.03); color: var(--muted);
+    font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .subtab.active { background: rgba(var(--accent-rgb), 0.18); border-color: var(--accent); color: var(--accent); }
+
+  .input-row { display: flex; gap: 8px; margin-bottom: 12px; }
+  input[type="text"], input[type="url"], select {
+    width: 100%;
+    background: rgba(8, 11, 16, 0.85);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 12px; border-radius: 9px;
+    font-size: 13px; outline: none;
+  }
+  input:focus, select:focus { border-color: var(--accent); }
+
+  .list-chip {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 13px; border-radius: 10px;
+    background: var(--panel-2); border: 1px solid var(--border);
+    font-size: 13px;
+  }
+
+  /* VIEW 4: SHIELDS & ZONES */
+  #view-shields {
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .setting-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 11px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    gap: 12px;
+  }
+  .setting-row:last-child { border-bottom: none; }
+  .setting-name { font-size: 13px; font-weight: 600; }
+  .setting-help { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* Toggle Switch */
+  .switch {
+    position: relative; width: 44px; height: 24px; flex-shrink: 0;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute; inset: 0; cursor: pointer;
+    background: rgba(255,255,255,0.12); border-radius: 999px;
+    transition: 0.25s; border: 1px solid var(--border);
+  }
+  .slider::before {
+    content: ''; position: absolute; width: 18px; height: 18px;
+    left: 2px; top: 2px; border-radius: 50%; background: #fff;
+    transition: 0.25s;
+  }
+  .switch input:checked + .slider { background: rgba(var(--accent-rgb), 0.85); border-color: var(--accent); }
+  .switch input:checked + .slider::before { transform: translateX(20px); }
+
+  .bellisseria-banner {
+    background: rgba(34, 211, 138, 0.1);
+    border: 1px solid rgba(34, 211, 138, 0.35);
+    border-radius: 11px; padding: 12px 14px;
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  input[type="range"] {
+    width: 140px; accent-color: var(--accent); cursor: pointer;
+  }
+
+  /* VIEW 5: ALERTS & DISCORD */
+  #view-alerts {
+    grid-template-columns: 1fr 1.15fr;
+    gap: 16px;
+  }
+  .log-item {
+    display: flex; gap: 10px; align-items: flex-start;
+    padding: 9px 12px; border-radius: 9px;
+    background: var(--panel-2); border: 1px solid var(--border);
+    font-size: 12px;
+  }
+  .log-time { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 11px; white-space: nowrap; }
+
+  /* VIEW 6: MESH NODES (REPETIDORES) */
+  #view-nodes {
+    grid-template-columns: 1fr;
+  }
+  .scope-bar {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    margin-bottom: 12px;
+  }
+  .scope-btn {
+    padding: 10px 12px; border-radius: 10px;
+    background: var(--panel-2); border: 1px solid var(--border);
+    color: var(--muted); font-size: 11px; font-weight: 700;
+    letter-spacing: 0.9px; text-transform: uppercase; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .scope-btn.active {
+    background: rgba(var(--accent-rgb), 0.18);
+    border-color: var(--accent); color: var(--accent);
+  }
+  .node-card {
+    display: grid;
+    grid-template-columns: 1.5fr 0.9fr 0.9fr auto;
+    align-items: center; gap: 10px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 11px; padding: 11px 14px;
+  }
+  .node-card.is-lockdown { border-color: rgba(255, 59, 92, 0.5); background: rgba(255, 59, 92, 0.08); }
+  .node-card.is-standby  { opacity: 0.78; }
+
+  /* FOOTER NAV */
+  nav {
+    display: grid; grid-template-columns: repeat(6, 1fr);
+    background: rgba(10, 14, 22, 0.94);
+    border-top: 1px solid var(--border);
+  }
+  .nav-btn {
+    background: transparent; border: none; color: var(--muted);
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    font-size: 12px; font-weight: 700; letter-spacing: 1px;
+    text-transform: uppercase; cursor: pointer;
+    position: relative; transition: all 0.2s;
+  }
+  .nav-btn:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+  .nav-btn.active { color: var(--accent); background: rgba(var(--accent-rgb), 0.08); }
+  .nav-btn.active::after {
+    content: ''; position: absolute; top: 0; left: 20%; right: 20%; height: 2px;
+    background: var(--accent); box-shadow: 0 0 10px var(--accent);
+  }
+  .nav-btn svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+  /* TOAST */
+  #toast {
+    position: fixed; bottom: 68px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: rgba(14, 20, 30, 0.96);
+    border: 1px solid var(--accent);
+    color: var(--text); padding: 10px 18px; border-radius: 10px;
+    font-size: 12px; font-weight: 600; letter-spacing: 0.5px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+    opacity: 0; pointer-events: none; transition: all 0.25s ease;
+    z-index: 99;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Responsive fallback for narrower MOAP faces */
+  @media (max-width: 820px) {
+    #view-dashboard, #view-access, #view-shields, #view-alerts { grid-template-columns: 1fr; overflow-y: auto; }
+    .nav-btn span { display: none; }
+  }
+</style>
+</head>
+<body data-mode="ARMED">
+
+<div class="console-frame">
+  <!-- HEADER -->
+  <header>
+    <div class="brand">
+      <div class="brand-logo">
+        <svg viewBox="0 0 24 24"><path d="M12 2L4 5v6c0 5.25 3.4 10.15 8 11.5 4.6-1.35 8-6.25 8-11.5V5l-8-3z"/><circle cx="12" cy="11" r="2.5"/></svg>
+      </div>
+      <div>
+        <div class="brand-title">AEGIS ORB</div>
+        <div class="brand-sub" id="parcelName">SMART SECURITY CONSOLE · v1.0</div>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <button class="btn" id="btnAudio" onclick="toggleSound()" title="Sonido ON/OFF" style="padding:5px 9px">🔊</button>
+      <div class="pill-badge demo" id="connBadge"><span class="dot"></span><span id="connText">DEMO PREVIEW</span></div>
+      <div class="lang-switch">
+        <button class="lang-btn active" onclick="setLang('en')">EN</button>
+        <button class="lang-btn" onclick="setLang('es')">ES</button>
+        <button class="lang-btn" onclick="setLang('pt')">PT</button>
+      </div>
+      <div class="clock">
+        <div class="clock-time" id="clockTime">20:48:00</div>
+        <div class="clock-label">SLT · SECOND LIFE</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN VIEWS -->
+  <main>
+    <!-- 1. DASHBOARD -->
+    <section id="view-dashboard" class="view active">
+      <div class="dash-left">
+        <div class="status-hero">
+          <div>
+            <div class="status-label" data-i18n="systemStatus">ESTADO DEL SISTEMA</div>
+            <div class="status-value" id="heroMode">ARMED</div>
+            <div class="status-desc" id="heroDesc">Protección activa · Aviso de 15s antes de expulsión</div>
+          </div>
+          <button class="lockdown-btn" id="btnLockdown" onclick="toggleLockdown()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span id="lockdownLabel">LOCKDOWN</span>
+          </button>
+        </div>
+
+        <div class="mode-grid">
+          <button class="mode-btn" data-m="STANDBY" onclick="setMode('STANDBY')">
+            <span class="mode-dot" style="background:#60a5fa"></span>
+            <span>STANDBY</span>
+          </button>
+          <button class="mode-btn active" data-m="ARMED" onclick="setMode('ARMED')">
+            <span class="mode-dot" style="background:#f5a623"></span>
+            <span>ARMED</span>
+          </button>
+          <button class="mode-btn" data-m="SILENT" onclick="setMode('SILENT')">
+            <span class="mode-dot" style="background:#22d3ee"></span>
+            <span>SILENT</span>
+          </button>
+          <button class="mode-btn" data-m="KNOCK" onclick="setMode('KNOCK')">
+            <span class="mode-dot" style="background:#a78bfa"></span>
+            <span>KNOCK</span>
+          </button>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-box">
+            <div class="metric-lbl" data-i18n="onParcel">AVATARES EN PARCELA</div>
+            <div class="metric-val" id="mAvatars">3</div>
+            <div class="metric-sub" id="mThreats">1 alerta activa · 1 merodeador</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-lbl" data-i18n="zoneActive">ZONA DE PROTECCIÓN</div>
+            <div class="metric-val" id="mZone">PARCEL</div>
+            <div class="metric-sub" id="mHeight">Altura Z: 0m – 4096m</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-lbl" data-i18n="ejectedTotal">EXPULSIONES (HISTORIAL)</div>
+            <div class="metric-val" id="mEjected">14</div>
+            <div class="metric-sub" data-i18n="persistent">Memoria persistente LinksetData</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-lbl" data-i18n="performance">RENDIMIENTO / LAG</div>
+            <div class="metric-val" style="color:var(--success)">0.004 ms</div>
+            <div class="metric-sub" id="mBellisseria">Bellisseria Mode: OFF</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LIVE RADAR -->
+      <div class="card radar-card">
+        <div class="card-header" style="width:100%">
+          <span class="card-title" data-i18n="liveRadar">RADAR TÁCTICO EN VIVO</span>
+          <button class="btn btn-accent" onclick="triggerHologram()" data-i18n="showHolo">VER HOLOGRAMA 3D</button>
+        </div>
+        <div class="radar-wrap">
+          <canvas id="radar" width="380" height="380"></canvas>
+        </div>
+        <div class="radar-legend">
+          <span class="legend-item"><span class="dot" style="color:var(--success)"></span>Whitelist</span>
+          <span class="legend-item"><span class="dot" style="color:#f5a623"></span>Warning</span>
+          <span class="legend-item"><span class="dot" style="color:var(--danger)"></span>Intruder</span>
+          <span class="legend-item"><span class="dot" style="color:var(--cyan)"></span>Lurker (Borde)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. PRESENCE -->
+    <section id="view-presence" class="view">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title" data-i18n="detectedNow">AVATARES DETECTADOS EN TIEMPO REAL</span>
+          <div class="btn-group">
+            <button class="btn" onclick="simIntruder()" data-i18n="simBtn">+ Simular Intruso (Demo)</button>
+          </div>
+        </div>
+        <div class="scroll-list" id="presenceList"></div>
+      </div>
+    </section>
+
+    <!-- 3. ACCESS -->
+    <section id="view-access" class="view">
+      <div class="card">
+        <div class="subtabs">
+          <button class="subtab active" onclick="setAccessTab('whitelist', this)">Whitelist</button>
+          <button class="subtab" onclick="setAccessTab('blacklist', this)">Blacklist</button>
+          <button class="subtab" onclick="setAccessTab('admins', this)">Admins</button>
+          <button class="subtab" onclick="setAccessTab('passes', this)">Pases Temporales</button>
+        </div>
+        <div class="input-row">
+          <input type="text" id="addUserInput" placeholder="Username (online u offline, o varios separados por coma)...">
+          <button class="btn btn-accent" onclick="addUser()" data-i18n="addBtn">AÑADIR</button>
+        </div>
+        <div class="scroll-list" id="accessList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title" data-i18n="quickAccess">REGLAS DE ACCESO</span></div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-name" data-i18n="groupMode">Modo Grupo (Group Tag)</div>
+            <div class="setting-help" data-i18n="groupHelp">Permitir entrada libre a miembros del grupo</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="chkGroup" checked onchange="toggleSetting('groupMode', this.checked)"><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-name" data-i18n="repeatOffender">Anti-Reincidencia</div>
+            <div class="setting-help" data-i18n="repeatHelp">Expulsión inmediata si vuelve en &lt; 10 min</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="chkRepeat" checked onchange="toggleSetting('repeatInstant', this.checked)"><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-name" data-i18n="renterMode">Modo Inquilino (Renter)</div>
+            <div class="setting-help" data-i18n="renterHelp">Permite gestionar listas sin borrar al dueño</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="chkRenter" onchange="toggleSetting('renterMode', this.checked)"><span class="slider"></span></label>
+        </div>
+        <div style="margin-top:auto; padding-top:12px; font-size:11px; color:var(--muted);">
+          Almacenamiento: <strong style="color:var(--text)">LinksetData 128 KiB</strong> (Persistente tras reinicios)
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. SHIELDS & ZONES -->
+    <section id="view-shields" class="view">
+      <div class="card">
+        <div class="card-header"><span class="card-title" data-i18n="zoneConfig">ZONA 3D Y COVENANT</span></div>
+
+        <div class="bellisseria-banner">
+          <div>
+            <div class="setting-name" style="color:var(--success)">Modo Linden Home / Bellisseria</div>
+            <div class="setting-help">Fuerza aviso ≥ 15s, solo Eject y límites estrictos de parcela</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="chkBellisseria" onchange="toggleBellisseria(this.checked)"><span class="slider"></span></label>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-name">Tipo de Zona</div>
+            <div class="setting-help">Parcela completa, Radio o Caja 3D (Skybox)</div>
+          </div>
+          <select id="selZone" style="width:155px" onchange="updateZone()">
+            <option value="SIM">Sim Completo</option>
+            <option value="PARCEL" selected>Toda la Parcela</option>
+            <option value="NODES">Multi-Zona (Nodos)</option>
+            <option value="RADIUS">Radio (Esfera)</option>
+            <option value="BOX3D">Caja 3D / Skybox</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-name">Tiempo de Aviso: <strong id="lblWarn" style="color:var(--accent)">15s</strong></div>
+            <div class="setting-help">Cuenta regresiva antes de expulsar</div>
+          </div>
+          <input type="range" id="rngWarn" min="0" max="60" value="15" oninput="updateWarn(this.value)">
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-name">Acción al Intruso</div>
+            <div class="setting-help">Método de expulsión</div>
+          </div>
+          <select id="selAction" style="width:155px" onchange="toggleSetting('action', this.value)">
+            <option value="EJECT">Eject (Expulsar)</option>
+            <option value="TPHOME">Teleport Home</option>
+            <option value="BAN24">Eject + Ban 24h</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-name">Altura Mín / Máx (Z)</div>
+            <div class="setting-help">Ideal para proteger skybox o dejar volar arriba</div>
+          </div>
+          <div style="display:flex; gap:6px; width:155px">
+            <input type="text" id="zMin" value="0" style="padding:7px; text-align:center" onchange="updateHeight()">
+            <input type="text" id="zMax" value="4096" style="padding:7px; text-align:center" onchange="updateHeight()">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title" data-i18n="heuristics">ESCUDOS INTELIGENTES (PRO)</span></div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-name">Filtro de Edad de Cuenta</div>
+            <div class="setting-help">Bloquea alts/griefers recién creados</div>
+          </div>
+          <select id="selAge" style="width:130px" onchange="toggleSetting('minAge', this.value)">
+            <option value="0">Desactivado</option>
+            <option value="7">&lt; 7 días</option>
+            <option value="30" selected>&lt; 30 días</option>
+            <option value="90">&lt; 90 días</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-name">Escudo Anti-Lag (Scripts / Peso)</div>
+            <div class="setting-help">Avisa/expulsa avatares con &gt; 25 MB de scripts</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="chkAntiLag" checked onchange="toggleSetting('antiLag', this.checked)"><span class="slider"></span></label>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-name">Radar de Merodeadores (Anti-Cam)</div>
+            <div class="setting-help">Alerta si alguien espía quieto en el borde &gt; 3 min</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="chkLurker" checked onchange="toggleSetting('lurkerWatch', this.checked)"><span class="slider"></span></label>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-name">Smart Home Link (Persianas/Domo)</div>
+            <div class="setting-help">Envía señal automática al detectar intrusos</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="chkSmartHome" onchange="toggleSetting('smartHomeLink', this.checked)"><span class="slider"></span></label>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-name">Sincronización Multi-Orb (Sim)</div>
+            <div class="setting-help">Comparte listas con otros AEGIS ORB en la región</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="chkMeshSync" checked onchange="toggleSetting('meshSync', this.checked)"><span class="slider"></span></label>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. ALERTS & DISCORD -->
+    <section id="view-alerts" class="view">
+      <div class="card">
+        <div class="card-header"><span class="card-title">DISCORD WEBHOOK (ALERTAS EN VIVO)</span></div>
+        <div class="setting-help" style="margin-bottom:8px">Pega la URL de tu Webhook de Discord para recibir alertas instantáneas en tu celular o PC (100% gratis, directo desde LSL).</div>
+        <div class="input-row">
+          <input type="url" id="discordUrl" placeholder="https://discord.com/api/webhooks/...">
+        </div>
+        <div class="btn-group" style="margin-bottom:14px">
+          <button class="btn btn-accent" onclick="saveDiscord()">GUARDAR WEBHOOK</button>
+          <button class="btn" onclick="testDiscord()">ENVIAR PRUEBA</button>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-name">Alertar intrusos y expulsiones</div>
+          <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <div class="setting-name">Alertar merodeadores (Borde)</div>
+          <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <div class="setting-name">Alertar bloqueos Anti-Lag / Edad</div>
+          <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">REGISTRO DE EVENTOS (LOG)</span>
+          <button class="btn" onclick="clearLogs()">LIMPIAR</button>
+        </div>
+        <div class="scroll-list" id="logList"></div>
+      </div>
+    </section>
+
+    <!-- 6. MESH NODES (REPETIDORES DE ZONA) -->
+    <section id="view-nodes" class="view">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title" data-i18n="meshNodesTitle">RED DE NODOS / REPETIDORES (ESTILO WI-FI MESH)</span>
+          <div class="btn-group">
+            <button class="btn btn-accent" onclick="addDemoNode()">+ Vincular Nodo</button>
+          </div>
+        </div>
+
+        <div class="scope-bar">
+          <button class="scope-btn" data-scope="SIM" onclick="setScope('SIM', this)">SIM COMPLETO</button>
+          <button class="scope-btn" data-scope="PARCEL" onclick="setScope('PARCEL', this)">PARCELA COMPLETA</button>
+          <button class="scope-btn active" data-scope="NODES" onclick="setScope('NODES', this)">MULTI-ZONA (NODOS)</button>
+        </div>
+
+        <div class="setting-help" style="margin-bottom:10px">
+          Cada repetidor (<strong>AEGIS Node</strong>) protege solo su propia altura/caja 3D (ej. Suelo sí, Skybox 1 sí, Skybox 2 libre). Se controlan desde aquí o tocando directamente cada nodo.
+        </div>
+
+        <div class="scroll-list" id="nodesList"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav>
+    <button class="nav-btn active" onclick="switchView('dashboard', this)">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span data-i18n="navDash">Panel</span>
+    </button>
+    <button class="nav-btn" onclick="switchView('presence', this)">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="3" x2="12" y2="12"/></svg>
+      <span data-i18n="navRadar">Radar</span>
+    </button>
+    <button class="nav-btn" onclick="switchView('nodes', this)">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><line x1="12" y1="7.5" x2="6.5" y2="17"/><line x1="12" y1="7.5" x2="17.5" y2="17"/><line x1="7.5" y1="19" x2="16.5" y2="19"/></svg>
+      <span data-i18n="navNodes">Nodos</span>
+    </button>
+    <button class="nav-btn" onclick="switchView('access', this)">
+      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span data-i18n="navAccess">Accesos</span>
+    </button>
+    <button class="nav-btn" onclick="switchView('shields', this)">
+      <svg viewBox="0 0 24 24"><path d="M12 2L4 5v6c0 5.25 3.4 10.15 8 11.5 4.6-1.35 8-6.25 8-11.5V5l-8-3z"/></svg>
+      <span data-i18n="navShields">Escudos</span>
+    </button>
+    <button class="nav-btn" onclick="switchView('alerts', this)">
+      <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <span data-i18n="navAlerts">Discord / Log</span>
+    </button>
+  </nav>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  // --- LIVE SL API BRIDGE DETECTION ---
+  const params = new URLSearchParams(window.location.search);
+  const SL_API = params.get('api');       // Provided automatically by LSL llRequestURL()
+  const SL_TOKEN = params.get('token');   // Session security token
+  const IS_LIVE = Boolean(SL_API && SL_TOKEN);
+
+  if (IS_LIVE) {
+    const b = document.getElementById('connBadge');
+    b.className = 'pill-badge live';
+    document.getElementById('connText').textContent = 'SL LIVE LINK';
+  }
+
+  // --- STATE ---
+  const state = {
+    lang: 'en',
+    mode: 'ARMED',
+    prevMode: 'ARMED',
+    bellisseria: false,
+    zone: 'PARCEL',
+    warnSec: 15,
+    action: 'EJECT',
+    zMin: 0,
+    zMax: 4096,
+    ejectedCount: 14,
+    accessTab: 'whitelist',
+    lists: {
+      whitelist: ['Itchy Larsson', 'Luna Sterling', 'Marco Vance'],
+      blacklist: ['GrieferAlt99', 'SpamBot2026'],
+      admins: ['Itchy Larsson'],
+      passes: [
+        { name: 'Elena Photo', expires: '52m restantes' },
+        { name: 'Alex Builder', expires: '23h 14m restantes' }
+      ]
+    },
+    avatars: [
+      { id: '1', name: 'Itchy Larsson', status: 'WHITELIST', dist: 4, z: 24, age: 3420, mem: 4.2, x: 0.12, y: -0.08, vx: 0.001, vy: 0.0008 },
+      { id: '2', name: 'Luna Sterling', status: 'WHITELIST', dist: 14, z: 24, age: 1240, mem: 6.8, x: -0.28, y: 0.22, vx: -0.0012, vy: 0.001 },
+      { id: '3', name: 'ShadowGuest01', status: 'WARNING', dist: 21, z: 25, age: 5, mem: 28.4, countdown: 14, x: 0.44, y: 0.31, vx: -0.002, vy: -0.0015 },
+      { id: '4', name: 'CuriousNeighbor', status: 'LURKER', dist: 34, z: 24, age: 890, mem: 5.1, x: -0.78, y: -0.45, vx: 0.0002, vy: 0.0002 }
+    ],
+    scope: 'NODES',
+    nodes: [
+      { id: 'MAIN', name: 'Consola Principal · Suelo', zRange: '0m – 90m', radius: 'Parcela', mode: 'ARMED', listPolicy: 'GLOBAL', renter: 'Dueño' },
+      { id: 'N-01', name: 'Skybox Loft (Piso 1)', zRange: '1500m – 1560m', radius: 'Caja 32×32m', mode: 'ARMED', listPolicy: 'PROPIA', renter: 'Inquilino: Luna' },
+      { id: 'N-02', name: 'Skybox Estudio Foto', zRange: '2500m – 2550m', radius: 'Caja 24×24m', mode: 'STANDBY', listPolicy: 'GLOBAL', renter: 'Acceso Libre' },
+      { id: 'N-03', name: 'VIP Club Room', zRange: '45m – 65m', radius: 'Radio 15m', mode: 'LOCKDOWN', listPolicy: 'PROPIA', renter: 'Solo VIPs' }
+    ],
+    logs: [
+      { time: '20:44:12', msg: 'Alerta Anti-Lag: ShadowGuest01 (28.4 MB scripts · 5 días edad)' },
+      { time: '20:41:05', msg: 'Merodeador detectado en borde Oeste: CuriousNeighbor (> 3 min)' },
+      { time: '19:58:30', msg: 'Expulsado: GrieferAlt99 (Blacklist · Expulsión instantánea)' },
+      { time: '18:12:00', msg: 'Sistema AEGIS ORB iniciado · LinksetData cargado (100%)' }
+    ]
+  };
+
+  // --- I18N ---
+  const i18n = {
+    es: {
+      systemStatus: 'ESTADO DEL SISTEMA', onParcel: 'AVATARES EN PARCELA',
+      zoneActive: 'ZONA DE PROTECCIÓN', ejectedTotal: 'EXPULSIONES (HISTORIAL)',
+      persistent: 'Memoria persistente LinksetData', performance: 'RENDIMIENTO / LAG',
+      liveRadar: 'RADAR TÁCTICO EN VIVO', showHolo: 'VER HOLOGRAMA 3D',
+      detectedNow: 'AVATARES DETECTADOS EN TIEMPO REAL', simBtn: '+ Simular Intruso (Demo)',
+      addBtn: 'AÑADIR', quickAccess: 'REGLAS DE ACCESO', zoneConfig: 'ZONA 3D Y COVENANT',
+      heuristics: 'ESCUDOS INTELIGENTES (PRO)', navDash: 'Panel', navRadar: 'Radar',
+      navAccess: 'Accesos', navShields: 'Escudos', navAlerts: 'Discord / Log', navNodes: 'Nodos',
+      meshNodesTitle: 'RED DE NODOS / REPETIDORES (ESTILO WI-FI MESH)',
+      modes: {
+        STANDBY: 'En espera · Escaneo pasivo sin expulsiones',
+        ARMED: 'Protección activa · Aviso antes de expulsar intrusos',
+        SILENT: 'Modo espía · Registra y alerta en privado sin expulsar',
+        KNOCK: 'Modo timbre · Pide permiso al dueño antes de expulsar',
+        LOCKDOWN: 'CIERRE TOTAL · Expulsión inmediata sin aviso'
+      }
+    },
+    en: {
+      systemStatus: 'SYSTEM STATUS', onParcel: 'AVATARS ON PARCEL',
+      zoneActive: 'PROTECTION ZONE', ejectedTotal: 'TOTAL EJECTIONS',
+      persistent: 'Persistent LinksetData storage', performance: 'PERFORMANCE / LAG',
+      liveRadar: 'LIVE TACTICAL RADAR', showHolo: 'SHOW 3D HOLOGRAM',
+      detectedNow: 'REAL-TIME DETECTED AVATARS', simBtn: '+ Simulate Intruder (Demo)',
+      addBtn: 'ADD', quickAccess: 'ACCESS RULES', zoneConfig: '3D ZONE & COVENANT',
+      heuristics: 'SMART SHIELDS (PRO)', navDash: 'Dashboard', navRadar: 'Radar',
+      navAccess: 'Access', navShields: 'Shields', navAlerts: 'Discord / Log', navNodes: 'Nodes',
+      meshNodesTitle: 'MESH REPEATER NODES (MULTI-ZONE / SKYBOXES)',
+      modes: {
+        STANDBY: 'Standby · Passive monitoring, no ejections',
+        ARMED: 'Active protection · Warning timer before ejection',
+        SILENT: 'Spy mode · Logs & sends private alerts silently',
+        KNOCK: 'Doorbell mode · Asks owner before ejecting',
+        LOCKDOWN: 'FULL LOCKDOWN · Instant ejection without warning'
+      }
+    },
+    pt: {
+      systemStatus: 'STATUS DO SISTEMA', onParcel: 'AVATARES NO TERRENO',
+      zoneActive: 'ZONA DE PROTEÇÃO', ejectedTotal: 'EXPULSÕES (HISTÓRICO)',
+      persistent: 'Memória persistente LinksetData', performance: 'DESEMPENHO / LAG',
+      liveRadar: 'RADAR TÁTICO AO VIVO', showHolo: 'VER HOLOGRAMA 3D',
+      detectedNow: 'AVATARES DETECTADOS EM TEMPO REAL', simBtn: '+ Simular Intruso (Demo)',
+      addBtn: 'ADICIONAR', quickAccess: 'REGRAS DE ACESSO', zoneConfig: 'ZONA 3D E COVENANT',
+      heuristics: 'ESCUDOS INTELIGENTES (PRO)', navDash: 'Painel', navRadar: 'Radar',
+      navAccess: 'Acessos', navShields: 'Escudos', navAlerts: 'Discord / Log', navNodes: 'Nós',
+      meshNodesTitle: 'REDE DE NÓS / REPETIDORES (MULTI-ZONA / SKYBOX)',
+      modes: {
+        STANDBY: 'Em espera · Monitoramento passivo sem expulsões',
+        ARMED: 'Proteção ativa · Aviso antes de expulsar intrusos',
+        SILENT: 'Modo espião · Registra e alerta em privado',
+        KNOCK: 'Modo campainha · Pergunta ao dono antes de expulsar',
+        LOCKDOWN: 'BLOQUEIO TOTAL · Expulsão imediata sem aviso'
+      }
+    }
+  };
+
+  function setLang(l) {
+    state.lang = l;
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.textContent.toLowerCase() === l));
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const k = el.getAttribute('data-i18n');
+      if (i18n[l][k]) el.textContent = i18n[l][k];
+    });
+    updateModeUI();
+  }
+
+  // --- COMMAND DISPATCHER (SL LIVE OR DEMO) ---
+  async function sendCmd(cmd, payload = {}) {
+    if (!IS_LIVE) return;
+    try {
+      await fetch(`${SL_API}/cmd`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: SL_TOKEN, cmd, ...payload })
+      });
+    } catch (e) {
+      toast('Error de conexión con el Orb en SL');
+    }
+  }
+
+  // --- SOUND ENGINE (PLAYS GENERATED SL WAV FILES) ---
+  let soundEnabled = true;
+  const SOUND_MAP = {
+    ARMED:    '../sounds/01_aegis_armed.wav',
+    STANDBY:  '../sounds/02_aegis_standby.wav',
+    SILENT:   '../sounds/03_aegis_silent.wav',
+    LOCKDOWN: '../sounds/04_aegis_lockdown.wav',
+    UNLOCK:   '../sounds/05_aegis_unlock.wav',
+    WARN:     '../sounds/06_aegis_intruder_warn.wav',
+    EJECT:    '../sounds/07_aegis_eject.wav',
+    KNOCK:    '../sounds/08_aegis_knock.wav',
+    CLICK:    '../sounds/09_aegis_ui_click.wav'
+  };
+  function playSfx(key) {
+    if (!soundEnabled || !SOUND_MAP[key]) return;
+    try {
+      const a = new Audio(SOUND_MAP[key]);
+      a.volume = key === 'CLICK' ? 0.35 : 0.7;
+      a.play().catch(() => {});
+    } catch (e) {}
+  }
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    document.getElementById('btnAudio').textContent = soundEnabled ? '🔊' : '🔇';
+    if (soundEnabled) playSfx('CLICK');
+    toast(soundEnabled ? 'Sonidos activados' : 'Sonidos silenciados');
+  }
+
+  // --- NAVIGATION ---
+  function switchView(id, btn) {
+    playSfx('CLICK');
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById('view-' + id).classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  // --- MODE CONTROL ---
+  function toggleLockdown() {
+    if (state.mode === 'LOCKDOWN') {
+      const target = state.prevMode && state.prevMode !== 'LOCKDOWN' ? state.prevMode : 'ARMED';
+      setMode(target, true);
+      toast(`LOCKDOWN desactivado → ${target}`);
+    } else {
+      state.prevMode = state.mode;
+      setMode('LOCKDOWN');
+    }
+  }
+
+  function setMode(mode, fromUnlock = false) {
+    if (mode === 'LOCKDOWN' && state.bellisseria) {
+      toast('Modo Bellisseria activo: Lockdown instantáneo bloqueado por covenant (≥15s)');
+      return;
+    }
+    if (mode !== 'LOCKDOWN') state.prevMode = mode;
+    state.mode = mode;
+    updateModeUI();
+    playSfx(fromUnlock ? 'UNLOCK' : mode);
+    addLog(`Modo cambiado a ${mode}`);
+    sendCmd('SET_MODE', { mode });
+    toast(`AEGIS ORB → ${mode}`);
+  }
+
+  function updateModeUI() {
+    document.body.setAttribute('data-mode', state.mode);
+    document.getElementById('heroMode').textContent = state.mode;
+    document.getElementById('heroDesc').textContent = i18n[state.lang].modes[state.mode];
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.m === state.mode));
+    const isLock = state.mode === 'LOCKDOWN';
+    document.getElementById('btnLockdown').classList.toggle('active', isLock);
+    document.getElementById('lockdownLabel').textContent = isLock ? 'UNLOCK' : 'LOCKDOWN';
+  }
+
+  // --- BELLISSERIA & ZONES ---
+  function toggleBellisseria(on) {
+    state.bellisseria = on;
+    const rng = document.getElementById('rngWarn');
+    const selAction = document.getElementById('selAction');
+    const selZone = document.getElementById('selZone');
+    if (on) {
+      if (state.warnSec < 15) { state.warnSec = 15; rng.value = 15; document.getElementById('lblWarn').textContent = '15s'; }
+      rng.min = 15;
+      selAction.value = 'EJECT'; selAction.disabled = true;
+      selZone.value = 'PARCEL'; selZone.disabled = true;
+      if (state.mode === 'LOCKDOWN') setMode('ARMED');
+      document.getElementById('mBellisseria').textContent = 'Bellisseria Mode: ON ✓';
+      document.getElementById('mBellisseria').style.color = 'var(--success)';
+      toast('Modo Linden Home / Bellisseria activado (100% Covenant Safe)');
+    } else {
+      rng.min = 0;
+      selAction.disabled = false;
+      selZone.disabled = false;
+      document.getElementById('mBellisseria').textContent = 'Bellisseria Mode: OFF';
+      document.getElementById('mBellisseria').style.color = '';
+    }
+    sendCmd('SET_BELLISSERIA', { enabled: on });
+  }
+
+  function updateZone() {
+    state.zone = document.getElementById('selZone').value;
+    document.getElementById('mZone').textContent = state.zone;
+    sendCmd('SET_ZONE', { zone: state.zone });
+    toast(`Zona actualizada: ${state.zone}`);
+  }
+
+  function updateWarn(val) {
+    state.warnSec = Number(val);
+    document.getElementById('lblWarn').textContent = val + 's';
+    sendCmd('SET_WARN', { seconds: state.warnSec });
+  }
+
+  function updateHeight() {
+    state.zMin = document.getElementById('zMin').value;
+    state.zMax = document.getElementById('zMax').value;
+    document.getElementById('mHeight').textContent = `Altura Z: ${state.zMin}m – ${state.zMax}m`;
+    sendCmd('SET_HEIGHT', { zMin: state.zMin, zMax: state.zMax });
+  }
+
+  function toggleSetting(key, val) {
+    sendCmd('SET_OPT', { key, val });
+    toast(`${key} → ${val}`);
+  }
+
+  function triggerHologram() {
+    sendCmd('SHOW_HOLOGRAM');
+    toast('Proyectando Holograma 3D de perímetro (30s)...');
+    addLog('Holograma 3D de zona activado (30s)');
+  }
+
+  // --- PRESENCE LIST ---
+  function renderPresence() {
+    const el = document.getElementById('presenceList');
+    const onParcel = state.avatars.filter(a => a.status !== 'LURKER').length;
+    const warns = state.avatars.filter(a => a.status === 'WARNING' || a.status === 'INTRUDER').length;
+    const lurks = state.avatars.filter(a => a.status === 'LURKER').length;
+    document.getElementById('mAvatars').textContent = onParcel;
+    document.getElementById('mThreats').textContent = `${warns} alerta(s) · ${lurks} merodeador(es)`;
+
+    el.innerHTML = state.avatars.map(a => {
+      const cls = a.status === 'INTRUDER' ? 'threat' : a.status === 'WARNING' ? 'warn' : '';
+      const tagCls = a.status === 'WHITELIST' ? 'tag-ok' : a.status === 'WARNING' ? 'tag-warn' : a.status === 'LURKER' ? 'tag-lurk' : 'tag-danger';
+      const statusTxt = a.status === 'WARNING' ? `AVISO ${a.countdown || 12}s` : a.status;
+      return `
+        <div class="avatar-row ${cls}">
+          <div>
+            <div class="avatar-name">${a.name}</div>
+            <div class="avatar-meta">Edad: ${a.age}d · Scripts: ${a.mem} MB</div>
+          </div>
+          <div><span class="tag ${tagCls}">${statusTxt}</span></div>
+          <div style="font-size:12px; color:var(--muted)">${a.dist}m · Z:${a.z}m</div>
+          <div style="font-size:11px; color:${a.mem > 20 ? 'var(--danger)' : 'var(--success)'}">${a.mem > 20 ? 'HIGH LAG' : 'OK'}</div>
+          <div class="btn-group">
+            ${a.status !== 'WHITELIST' ? `<button class="btn btn-success" onclick="quickAllow('${a.id}')">+ Allow</button>` : ''}
+            ${a.status !== 'WHITELIST' ? `<button class="btn" onclick="quickPass('${a.id}')">1h Pass</button>` : ''}
+            ${a.status !== 'WHITELIST' ? `<button class="btn btn-danger" onclick="quickEject('${a.id}')">Eject</button>` : '<span style="font-size:11px;color:var(--muted)">Autorizado</span>'}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function quickAllow(id) {
+    const av = state.avatars.find(a => a.id === id);
+    if (!av) return;
+    av.status = 'WHITELIST';
+    if (!state.lists.whitelist.includes(av.name)) state.lists.whitelist.unshift(av.name);
+    addLog(`Añadido a Whitelist: ${av.name}`);
+    sendCmd('WHITELIST_ADD', { name: av.name });
+    renderPresence(); renderAccess();
+    toast(`${av.name} añadido a Whitelist`);
+  }
+
+  function quickPass(id) {
+    const av = state.avatars.find(a => a.id === id);
+    if (!av) return;
+    av.status = 'WHITELIST';
+    state.lists.passes.unshift({ name: av.name, expires: '59m restantes' });
+    addLog(`Pase temporal (1h) otorgado a ${av.name}`);
+    sendCmd('PASS_ADD', { name: av.name, minutes: 60 });
+    renderPresence(); renderAccess();
+    toast(`Pase de 1h creado para ${av.name}`);
+  }
+
+  function quickEject(id) {
+    const av = state.avatars.find(a => a.id === id);
+    if (!av) return;
+    state.avatars = state.avatars.filter(a => a.id !== id);
+    state.ejectedCount++;
+    document.getElementById('mEjected').textContent = state.ejectedCount;
+    addLog(`Expulsado manualmente: ${av.name} (${state.action})`);
+    playSfx('EJECT');
+    sendCmd('EJECT', { name: av.name });
+    renderPresence();
+    toast(`${av.name} expulsado de la parcela`);
+  }
+
+  function simIntruder() {
+    const id = String(Date.now());
+    const n = 'Intruder_' + Math.floor(100 + Math.random() * 899);
+    state.avatars.push({
+      id, name: n, status: state.mode === 'LOCKDOWN' ? 'INTRUDER' : 'WARNING',
+      dist: Math.floor(8 + Math.random() * 20), z: 24, age: 2, mem: 31.5,
+      countdown: state.warnSec, x: (Math.random() - 0.5) * 1.1, y: (Math.random() - 0.5) * 1.1,
+      vx: (Math.random() - 0.5) * 0.004, vy: (Math.random() - 0.5) * 0.004
+    });
+    addLog(`Intruso detectado: ${n} (Edad: 2 días · Aviso ${state.warnSec}s)`);
+    playSfx('WARN');
+    renderPresence();
+    toast(`Alerta: ${n} entró a la parcela`);
+  }
+
+  // --- ACCESS LISTS ---
+  function setAccessTab(tab, btn) {
+    state.accessTab = tab;
+    document.querySelectorAll('.subtab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderAccess();
+  }
+
+  function renderAccess() {
+    const el = document.getElementById('accessList');
+    const list = state.lists[state.accessTab];
+    if (state.accessTab === 'passes') {
+      el.innerHTML = list.map((p, i) => `
+        <div class="list-chip">
+          <div><strong>${p.name}</strong> <span style="color:var(--accent);font-size:11px;margin-left:8px">${p.expires}</span></div>
+          <button class="btn btn-danger" onclick="removeAccess(${i})">Revocar</button>
+        </div>
+      `).join('');
+    } else {
+      el.innerHTML = list.map((name, i) => `
+        <div class="list-chip">
+          <span>${name}</span>
+          <button class="btn btn-danger" onclick="removeAccess(${i})">Quitar</button>
+        </div>
+      `).join('');
+    }
+  }
+
+  function addUser() {
+    const inp = document.getElementById('addUserInput');
+    const raw = inp.value.trim();
+    if (!raw) return;
+    const names = raw.split(',').map(s => s.trim()).filter(Boolean);
+    names.forEach(n => {
+      if (state.accessTab === 'passes') state.lists.passes.unshift({ name: n, expires: '24h restantes' });
+      else if (!state.lists[state.accessTab].includes(n)) state.lists[state.accessTab].unshift(n);
+    });
+    sendCmd('LIST_ADD', { list: state.accessTab, names });
+    addLog(`Añadido a ${state.accessTab}: ${names.join(', ')}`);
+    inp.value = '';
+    renderAccess();
+    toast(`Guardado en ${state.accessTab}`);
+  }
+
+  function removeAccess(idx) {
+    const removed = state.lists[state.accessTab].splice(idx, 1)[0];
+    sendCmd('LIST_REMOVE', { list: state.accessTab, item: removed });
+    renderAccess();
+  }
+
+  // --- DISCORD & LOGS ---
+  function saveDiscord() {
+    const url = document.getElementById('discordUrl').value.trim();
+    sendCmd('SET_DISCORD', { url });
+    toast(url ? 'Webhook de Discord guardado en LinksetData' : 'Webhook desactivado');
+  }
+  function testDiscord() {
+    sendCmd('TEST_DISCORD');
+    addLog('Prueba de Webhook enviada a Discord ✓');
+    toast('Alerta de prueba enviada a Discord ✓');
+  }
+  function addLog(msg) {
+    const now = new Date().toTimeString().slice(0, 8);
+    state.logs.unshift({ time: now, msg });
+    if (state.logs.length > 40) state.logs.pop();
+    renderLogs();
+  }
+  function renderLogs() {
+    document.getElementById('logList').innerHTML = state.logs.map(l => `
+      <div class="log-item"><span class="log-time">${l.time}</span><span>${l.msg}</span></div>
+    `).join('');
+  }
+  function clearLogs() { state.logs = []; renderLogs(); }
+
+  // --- TOAST ---
+  let toastTimer;
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  // --- CLOCK ---
+  setInterval(() => {
+    document.getElementById('clockTime').textContent = new Date().toTimeString().slice(0, 8);
+  }, 1000);
+
+  // --- ANIMATED TACTICAL RADAR (CANVAS) ---
+  const canvas = document.getElementById('radar');
+  const ctx = canvas.getContext('2d');
+  let sweepAngle = 0;
+
+  function drawRadar() {
+    const w = canvas.width, h = canvas.height;
+    const cx = w / 2, cy = h / 2, r = Math.min(w, h) * 0.44;
+    const accent = getComputedStyle(document.body).getPropertyValue('--accent').trim();
+    const accentRgb = getComputedStyle(document.body).getPropertyValue('--accent-rgb').trim();
+
+    ctx.clearRect(0, 0, w, h);
+
+    // Concentric rings
+    for (let i = 1; i <= 4; i++) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, (r / 4) * i, 0, Math.PI * 2);
+      ctx.strokeStyle = i === 4 ? `rgba(${accentRgb}, 0.42)` : 'rgba(255,255,255,0.08)';
+      ctx.lineWidth = i === 4 ? 1.5 : 1;
+      ctx.stroke();
+    }
+
+    // Parcel boundary square inside radar
+    const sq = r * 1.18;
+    ctx.strokeStyle = `rgba(${accentRgb}, 0.28)`;
+    ctx.setLineDash([5, 5]);
+    ctx.strokeRect(cx - sq / 2, cy - sq / 2, sq, sq);
+    ctx.setLineDash([]);
+
+    // Crosshairs
+    ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+    ctx.beginPath(); ctx.moveTo(cx - r, cy); ctx.lineTo(cx + r, cy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, cy - r); ctx.lineTo(cx, cy + r); ctx.stroke();
+
+    // Rotating sweep beam
+    sweepAngle = (sweepAngle + 0.022) % (Math.PI * 2);
+    const grad = ctx.createConicGradient(sweepAngle - 0.6, cx, cy);
+    grad.addColorStop(0, 'rgba(0,0,0,0)');
+    grad.addColorStop(0.12, `rgba(${accentRgb}, 0.28)`);
+    grad.addColorStop(0.14, 'rgba(0,0,0,0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+
+    // Sweep line
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + Math.cos(sweepAngle) * r, cy + Math.sin(sweepAngle) * r);
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    // Center Orb dot
+    ctx.beginPath(); ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+    ctx.fillStyle = accent; ctx.fill();
+
+    // Avatar blips
+    state.avatars.forEach(a => {
+      if (!IS_LIVE) {
+        a.x += a.vx; a.y += a.vy;
+        if (Math.abs(a.x) > 0.85) a.vx *= -1;
+        if (Math.abs(a.y) > 0.85) a.vy *= -1;
+      }
+      const px = cx + a.x * r;
+      const py = cy + a.y * r;
+      const col = a.status === 'WHITELIST' ? '#22d38a' : a.status === 'WARNING' ? '#f5a623' : a.status === 'LURKER' ? '#22d3ee' : '#ff3b5c';
+
+      // Pulse ring for threats
+      if (a.status === 'WARNING' || a.status === 'INTRUDER') {
+        const pulse = 7 + Math.sin(Date.now() / 180) * 4;
+        ctx.beginPath(); ctx.arc(px, py, pulse, 0, Math.PI * 2);
+        ctx.strokeStyle = col; ctx.lineWidth = 1.2; ctx.stroke();
+      }
+
+      ctx.beginPath(); ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = col; ctx.fill();
+
+      ctx.font = '600 10px Segoe UI, sans-serif';
+      ctx.fillStyle = '#dce6f5';
+      ctx.fillText(a.name.split(' ')[0], px + 8, py + 3);
+    });
+
+    requestAnimationFrame(drawRadar);
+  }
+
+  // --- MESH NODES (REPETIDORES) ---
+  function setScope(scope, btn) {
+    state.scope = scope;
+    document.querySelectorAll('.scope-btn').forEach(b => b.classList.toggle('active', b === btn));
+    document.getElementById('mZone').textContent = scope;
+    document.getElementById('selZone').value = scope;
+    sendCmd('SET_SCOPE', { scope });
+    addLog(`Cobertura global cambiada a: ${scope}`);
+    toast(`Cobertura → ${scope}`);
+  }
+
+  function renderNodes() {
+    const el = document.getElementById('nodesList');
+    el.innerHTML = state.nodes.map(n => {
+      const cls = n.mode === 'LOCKDOWN' ? 'is-lockdown' : n.mode === 'STANDBY' ? 'is-standby' : '';
+      const tagCls = n.mode === 'ARMED' ? 'tag-warn' : n.mode === 'LOCKDOWN' ? 'tag-danger' : n.mode === 'SILENT' ? 'tag-lurk' : 'tag-ok';
+      return `
+        <div class="node-card ${cls}">
+          <div>
+            <div class="avatar-name">${n.name} <span style="font-size:10px;color:var(--muted);font-weight:600">[${n.id}]</span></div>
+            <div class="avatar-meta">Altura Z: ${n.zRange} · ${n.radius} · ${n.renter}</div>
+          </div>
+          <div><span class="tag ${tagCls}">${n.mode}</span></div>
+          <div>
+            <button class="btn" onclick="toggleNodePolicy('${n.id}')">Lista: ${n.listPolicy}</button>
+          </div>
+          <div class="btn-group">
+            <button class="btn" onclick="cycleNodeMode('${n.id}')">Modo ↻</button>
+            <button class="btn btn-accent" onclick="nodeHolo('${n.id}')">Holo 3D</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function cycleNodeMode(id) {
+    const order = ['STANDBY', 'ARMED', 'SILENT', 'LOCKDOWN'];
+    const n = state.nodes.find(x => x.id === id);
+    if (!n) return;
+    n.mode = order[(order.indexOf(n.mode) + 1) % order.length];
+    sendCmd('NODE_MODE', { id, mode: n.mode });
+    addLog(`Nodo ${n.id} (${n.name}) → ${n.mode}`);
+    renderNodes();
+    toast(`${n.name} → ${n.mode}`);
+  }
+
+  function toggleNodePolicy(id) {
+    const n = state.nodes.find(x => x.id === id);
+    if (!n) return;
+    n.listPolicy = n.listPolicy === 'GLOBAL' ? 'PROPIA' : 'GLOBAL';
+    sendCmd('NODE_POLICY', { id, policy: n.listPolicy });
+    renderNodes();
+    toast(`${n.name}: Lista ${n.listPolicy}`);
+  }
+
+  function nodeHolo(id) {
+    const n = state.nodes.find(x => x.id === id);
+    sendCmd('NODE_HOLO', { id });
+    toast(`Holograma 3D activado en ${n ? n.name : id} (30s)`);
+  }
+
+  function addDemoNode() {
+    const num = String(state.nodes.length).padStart(2, '0');
+    const z = 3000 + state.nodes.length * 150;
+    state.nodes.push({
+      id: 'N-' + num,
+      name: `Skybox Nueva #${num}`,
+      zRange: `${z}m – ${z + 60}m`,
+      radius: 'Caja 32×32m',
+      mode: 'ARMED',
+      listPolicy: 'GLOBAL',
+      renter: 'Sin inquilino'
+    });
+    addLog(`Nuevo AEGIS Node vinculado: N-${num} (Z: ${z}m)`);
+    renderNodes();
+    toast(`Repetidor N-${num} vinculado a la red AEGIS`);
+  }
+
+  // INIT
+  setLang('en');
+  renderPresence();
+  renderNodes();
+  renderAccess();
+  renderLogs();
+  updateModeUI();
+  drawRadar();
+</script>
+</body>
+</html>
