@@ -689,10 +689,10 @@
             <div class="setting-name" data-i18n="intruderAction">Intruder Action</div>
             <div class="setting-help" data-i18n="actionHelp">Removal method</div>
           </div>
-          <select id="selAction" style="width:155px" onchange="toggleSetting('action', this.value)">
+          <select id="selAction" style="width:175px" onchange="state.action=this.value; toggleSetting('action', this.value)">
             <option value="EJECT" data-i18n="actEject">Eject from Land</option>
             <option value="TPHOME" data-i18n="actTp">Teleport Home</option>
-            <option value="BAN24" data-i18n="actBan">Eject + 24h Ban</option>
+            <option value="BAN1Y" data-i18n="actBan">Eject + Ban (1 Year)</option>
           </select>
         </div>
 
@@ -863,6 +863,7 @@
   const INIT_SCOPE   = params.get('scope')  || 'PARCEL';
   const INIT_WARN    = Number(params.get('warn') || 15);
   const INIT_BELL    = params.get('bell') === '1';
+  const INIT_ACTION  = params.get('action') || 'EJECT';
   const INIT_EJECTS  = Number(params.get('ejects') || (IS_LIVE ? 0 : 14));
 
   if (IS_LIVE) {
@@ -882,7 +883,7 @@
     bellisseria: INIT_BELL,
     zone: INIT_SCOPE,
     warnSec: INIT_WARN,
-    action: 'EJECT',
+    action: INIT_ACTION,
     zMin: 0,
     zMax: 4096,
     ejectedCount: INIT_EJECTS,
@@ -946,7 +947,7 @@
       optSim: 'Full Sim', optParcel: 'Full Parcel', optNodes: 'Multi-Zone (Nodes)', optRadius: 'Radius (Sphere)', optBox: '3D Box / Skybox',
       warnTime: 'Warning Timer:', warnHelp: 'Countdown before ejecting intruder',
       intruderAction: 'Intruder Action', actionHelp: 'Removal method',
-      actEject: 'Eject from Land', actTp: 'Teleport Home', actBan: 'Eject + 24h Ban',
+      actEject: 'Eject from Land', actTp: 'Teleport Home', actBan: 'Eject + Ban (1 Year)',
       heightZ: 'Min / Max Altitude (Z)', heightHelp: 'Protect skyboxes or allow flying overhead',
       heuristics: 'SMART SHIELDS (PRO)', ageFilter: 'Account Age Filter', ageHelp: 'Blocks newly created alts & griefers',
       optOff: 'Disabled', opt7d: '< 7 days', opt30d: '< 30 days', opt90d: '< 90 days',
@@ -986,7 +987,7 @@
       optSim: 'Sim Completo', optParcel: 'Toda la Parcela', optNodes: 'Multi-Zona (Nodos)', optRadius: 'Radio (Esfera)', optBox: 'Caja 3D / Skybox',
       warnTime: 'Tiempo de Aviso:', warnHelp: 'Cuenta regresiva antes de expulsar',
       intruderAction: 'Acción al Intruso', actionHelp: 'Método de expulsión',
-      actEject: 'Eject (Expulsar)', actTp: 'Teleport Home', actBan: 'Eject + Ban 24h',
+      actEject: 'Eject (Expulsar)', actTp: 'Teleport Home', actBan: 'Eject + Ban (1 Año)',
       heightZ: 'Altura Mín / Máx (Z)', heightHelp: 'Proteger skybox o dejar volar por arriba',
       heuristics: 'ESCUDOS INTELIGENTES (PRO)', ageFilter: 'Filtro de Edad de Cuenta', ageHelp: 'Bloquea alts y griefers recién creados',
       optOff: 'Desactivado', opt7d: '< 7 días', opt30d: '< 30 días', opt90d: '< 90 días',
@@ -1026,7 +1027,7 @@
       optSim: 'Sim Completo', optParcel: 'Parcela Completa', optNodes: 'Multi-Zona (Nós)', optRadius: 'Raio (Esfera)', optBox: 'Caixa 3D / Skybox',
       warnTime: 'Tempo de Aviso:', warnHelp: 'Contagem regressiva antes de expulsar',
       intruderAction: 'Ação ao Intruso', actionHelp: 'Método de expulsão',
-      actEject: 'Eject (Expulsar)', actTp: 'Teleport Home', actBan: 'Eject + Ban 24h',
+      actEject: 'Eject (Expulsar)', actTp: 'Teleport Home', actBan: 'Eject + Ban (1 Ano)',
       heightZ: 'Altura Mín / Máx (Z)', heightHelp: 'Proteger skybox ou permitir voar acima',
       heuristics: 'ESCUDOS INTELIGENTES (PRO)', ageFilter: 'Filtro de Idade da Conta', ageHelp: 'Bloqueia alts e griefers recém-criados',
       optOff: 'Desativado', opt7d: '< 7 dias', opt30d: '< 30 dias', opt90d: '< 90 dias',
@@ -1244,7 +1245,7 @@
     av.status = 'WHITELIST';
     if (!state.lists.whitelist.includes(av.name)) state.lists.whitelist.unshift(av.name);
     addLog(`Añadido a Whitelist: ${av.name}`);
-    sendCmd('WHITELIST_ADD', { name: av.name });
+    sendCmd('WHITELIST_ADD', { id: av.id, name: av.name });
     renderPresence(); renderAccess();
     toast(`${av.name} añadido a Whitelist`);
   }
@@ -1255,7 +1256,7 @@
     av.status = 'WHITELIST';
     state.lists.passes.unshift({ name: av.name, expires: '59m restantes' });
     addLog(`Pase temporal (1h) otorgado a ${av.name}`);
-    sendCmd('PASS_ADD', { name: av.name, minutes: 60 });
+    sendCmd('PASS_ADD', { id: av.id, name: av.name, minutes: 60 });
     renderPresence(); renderAccess();
     toast(`Pase de 1h creado para ${av.name}`);
   }
@@ -1268,7 +1269,7 @@
     document.getElementById('mEjected').textContent = state.ejectedCount;
     addLog(`Expulsado manualmente: ${av.name} (${state.action})`);
     playSfx('EJECT');
-    sendCmd('EJECT', { name: av.name });
+    sendCmd('EJECT', { id: av.id, name: av.name });
     renderPresence();
     toast(`${av.name} expulsado de la parcela`);
   }
@@ -1539,12 +1540,51 @@
     toast(`Repetidor N-${num} vinculado a la red AEGIS`);
   }
 
+  // --- REAL-TIME LIVE RADAR POLLING FROM SECOND LIFE (JSONP, ZERO CORS BLOCKS) ---
+  window.__aegisRadar = function(data) {
+    if (!data) return;
+    if (Array.isArray(data.avs)) {
+      state.avatars = data.avs.map(a => ({
+        id: a.id,
+        name: a.name,
+        status: a.status,
+        dist: a.dist,
+        z: a.z,
+        age: a.age || '—',
+        mem: a.mem || 0,
+        x: Number(a.x) || 0,
+        y: Number(a.y) || 0,
+        vx: 0, vy: 0
+      }));
+      renderPresence();
+    }
+    if (typeof data.ejects === 'number') {
+      state.ejectedCount = data.ejects;
+      document.getElementById('mEjected').textContent = state.ejectedCount;
+    }
+    if (data.mode && data.mode !== state.mode) {
+      state.mode = data.mode;
+      updateModeUI();
+    }
+  };
+
+  function pollLiveRadar() {
+    if (!IS_LIVE) return;
+    const old = document.getElementById('aegis-jsonp');
+    if (old) old.remove();
+    const s = document.createElement('script');
+    s.id = 'aegis-jsonp';
+    s.src = `${SL_API}/radar?token=${encodeURIComponent(SL_TOKEN)}&cb=__aegisRadar&t=${Date.now()}`;
+    document.head.appendChild(s);
+  }
+
   // INIT (Apply buyer's real SL state)
   document.getElementById('mEjected').textContent = state.ejectedCount;
   document.getElementById('mZone').textContent = state.zone;
   document.getElementById('selZone').value = state.zone;
   document.getElementById('rngWarn').value = state.warnSec;
   document.getElementById('lblWarn').textContent = state.warnSec + 's';
+  document.getElementById('selAction').value = (state.action === 'BAN24' ? 'BAN1Y' : state.action);
   if (state.bellisseria) { document.getElementById('chkBellisseria').checked = true; toggleBellisseria(true); }
 
   setLang('en');
@@ -1554,6 +1594,10 @@
   renderLogs();
   updateModeUI();
   drawRadar();
+  if (IS_LIVE) {
+    pollLiveRadar();
+    setInterval(pollLiveRadar, 3000);
+  }
 </script>
 </body>
 </html>
