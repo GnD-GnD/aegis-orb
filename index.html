@@ -1116,16 +1116,24 @@
     updateModeUI();
   }
 
-  // --- COMMAND DISPATCHER WITH SERVER-VERIFIED OWNER 4-DIGIT PIN ---
+  // --- COMMAND DISPATCHER WITH SERVER-VERIFIED OWNER 4-DIGIT PIN (MAX 3 TRIES -> 1H LOCK) ---
   let sessionPin = '';
   let pinBuffer = '';
+  let pinFails = 0;
+  let pinLockedOut = false;
   let pendingCmd = null;
 
   function openPinModal(cmdObj) {
+    if (pinLockedOut) {
+      toast('LOCKED for 1 hour (3 failed PINs). Owner: Frame -> Reset PIN');
+      return;
+    }
     pendingCmd = cmdObj;
     pinBuffer = '';
     document.getElementById('pinTitle').textContent = 'OWNER PIN REQUIRED';
-    document.getElementById('pinSub').textContent   = 'Enter your private 4-digit Console PIN';
+    document.getElementById('pinSub').textContent   = pinFails > 0
+      ? `Wrong PIN (${pinFails}/3 attempts before 1h lock)`
+      : 'Enter your private 4-digit Console PIN';
     updatePinDots();
     document.getElementById('pinModal').classList.add('open');
   }
@@ -1638,10 +1646,24 @@
   // --- REAL-TIME LIVE RADAR POLLING FROM SECOND LIFE (JSONP, ZERO CORS BLOCKS) ---
   window.__aegisRadar = function(data) {
     if (!data) return;
-    if (sessionPin && data.pinOk === 0) {
+    if (data.lockedOut) {
+      pinLockedOut = true;
       sessionPin = '';
-      toast('Wrong PIN! Please try again');
-      openPinModal(null);
+      document.getElementById('pinModal').classList.remove('open');
+      toast('LOCKED for 1 hour (3 failed PINs)');
+    } else if (sessionPin && data.pinOk === 0) {
+      sessionPin = '';
+      pinFails++;
+      if (pinFails >= 3) {
+        pinLockedOut = true;
+        document.getElementById('pinModal').classList.remove('open');
+        toast('3 failed PIN attempts — LOCKED for 1 hour!');
+      } else {
+        toast(`Wrong PIN (${pinFails}/3) — try again`);
+        openPinModal(null);
+      }
+    } else if (sessionPin && data.pinOk === 1) {
+      pinFails = 0;
     }
     if (Array.isArray(data.avs)) {
       state.avatars = data.avs.map(a => ({
