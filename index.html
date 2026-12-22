@@ -689,10 +689,11 @@
             <div class="setting-name" data-i18n="intruderAction">Intruder Action</div>
             <div class="setting-help" data-i18n="actionHelp">Removal method</div>
           </div>
-          <select id="selAction" style="width:175px" onchange="state.action=this.value; toggleSetting('action', this.value)">
+          <select id="selAction" style="width:195px" onchange="state.action=this.value; toggleSetting('action', this.value)">
             <option value="EJECT" data-i18n="actEject">Eject from Land</option>
             <option value="TPHOME" data-i18n="actTp">Teleport Home</option>
             <option value="BAN1Y" data-i18n="actBan">Eject + Ban (1 Year)</option>
+            <option value="BAN_TP" data-i18n="actBanTp">TP Home + Ban (1 Year)</option>
           </select>
         </div>
 
@@ -947,7 +948,7 @@
       optSim: 'Full Sim', optParcel: 'Full Parcel', optNodes: 'Multi-Zone (Nodes)', optRadius: 'Radius (Sphere)', optBox: '3D Box / Skybox',
       warnTime: 'Warning Timer:', warnHelp: 'Countdown before ejecting intruder',
       intruderAction: 'Intruder Action', actionHelp: 'Removal method',
-      actEject: 'Eject from Land', actTp: 'Teleport Home', actBan: 'Eject + Ban (1 Year)',
+      actEject: 'Eject from Land', actTp: 'Teleport Home', actBan: 'Eject + Ban (1 Year)', actBanTp: 'TP Home + Ban (1 Year)',
       heightZ: 'Min / Max Altitude (Z)', heightHelp: 'Protect skyboxes or allow flying overhead',
       heuristics: 'SMART SHIELDS (PRO)', ageFilter: 'Account Age Filter', ageHelp: 'Blocks newly created alts & griefers',
       optOff: 'Disabled', opt7d: '< 7 days', opt30d: '< 30 days', opt90d: '< 90 days',
@@ -987,7 +988,7 @@
       optSim: 'Sim Completo', optParcel: 'Toda la Parcela', optNodes: 'Multi-Zona (Nodos)', optRadius: 'Radio (Esfera)', optBox: 'Caja 3D / Skybox',
       warnTime: 'Tiempo de Aviso:', warnHelp: 'Cuenta regresiva antes de expulsar',
       intruderAction: 'Acción al Intruso', actionHelp: 'Método de expulsión',
-      actEject: 'Eject (Expulsar)', actTp: 'Teleport Home', actBan: 'Eject + Ban (1 Año)',
+      actEject: 'Eject (Expulsar)', actTp: 'Teleport Home', actBan: 'Eject + Ban (1 Año)', actBanTp: 'TP Home + Ban (1 Año)',
       heightZ: 'Altura Mín / Máx (Z)', heightHelp: 'Proteger skybox o dejar volar por arriba',
       heuristics: 'ESCUDOS INTELIGENTES (PRO)', ageFilter: 'Filtro de Edad de Cuenta', ageHelp: 'Bloquea alts y griefers recién creados',
       optOff: 'Desactivado', opt7d: '< 7 días', opt30d: '< 30 días', opt90d: '< 90 días',
@@ -1027,7 +1028,7 @@
       optSim: 'Sim Completo', optParcel: 'Parcela Completa', optNodes: 'Multi-Zona (Nós)', optRadius: 'Raio (Esfera)', optBox: 'Caixa 3D / Skybox',
       warnTime: 'Tempo de Aviso:', warnHelp: 'Contagem regressiva antes de expulsar',
       intruderAction: 'Ação ao Intruso', actionHelp: 'Método de expulsão',
-      actEject: 'Eject (Expulsar)', actTp: 'Teleport Home', actBan: 'Eject + Ban (1 Ano)',
+      actEject: 'Eject (Expulsar)', actTp: 'Teleport Home', actBan: 'Eject + Ban (1 Ano)', actBanTp: 'TP Home + Ban (1 Ano)',
       heightZ: 'Altura Mín / Máx (Z)', heightHelp: 'Proteger skybox ou permitir voar acima',
       heuristics: 'ESCUDOS INTELIGENTES (PRO)', ageFilter: 'Filtro de Idade da Conta', ageHelp: 'Bloqueia alts e griefers recém-criados',
       optOff: 'Desativado', opt7d: '< 7 dias', opt30d: '< 30 dias', opt90d: '< 90 dias',
