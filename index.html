@@ -29,8 +29,9 @@
   body[data-mode="KNOCK"]    { --accent: #a78bfa; --accent-rgb: 167, 139, 250; }
   body[data-mode="LOCKDOWN"] { --accent: #ff3b5c; --accent-rgb: 255, 59, 92; }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
-  input, textarea, select { user-select: text !important; -webkit-user-select: text !important; cursor: text; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  header, nav, .btn, .mode-btn, .lockdown-btn, .subtab, .scope-btn, .lang-btn, .pin-key, .kb-key, .switch, .card-title { user-select: none; -webkit-user-select: none; }
+  input, textarea { user-select: text; -webkit-user-select: text; cursor: text; }
 
   html, body {
     width: 100%; height: 100%;
@@ -336,7 +337,11 @@
     padding: 12px 14px; border-radius: 10px;
     font-size: 16px; font-weight: 600; outline: none;
   }
-  input:focus, select:focus { border-color: var(--accent); }
+  input:focus, select:focus {
+    border-color: var(--accent);
+    background: #0d1420;
+    box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.35);
+  }
 
   .list-chip {
     display: flex; align-items: center; justify-content: space-between;
@@ -663,11 +668,11 @@
           <button class="subtab" onclick="setAccessTab('passes', this)" data-i18n="tempPasses">Temp Passes</button>
         </div>
         <div class="input-row">
-          <input type="text" id="addUserInput" data-i18n-ph="inputPh" placeholder="Username, e.g. firstname.lastname" onclick="this.focus()" autocomplete="off">
+          <input type="text" id="addUserInput" data-i18n-ph="inputPh" placeholder="Username, e.g. firstname.lastname" spellcheck="false" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();addUser();}">
           <button class="btn kb-open" onclick="openAddKeyboard()" title="On-screen keyboard">⌨</button>
           <button class="btn btn-accent" onclick="addUser()" data-i18n="addBtn">ADD</button>
         </div>
-        <div class="setting-help" data-i18n="accessHint" style="margin:-4px 0 10px">Tip: ⌨ opens an on-screen keyboard · ADD with an empty field opens the Second Life text box</div>
+        <div class="setting-help" data-i18n="accessHint" style="margin:0 0 10px">Tip: ⌨ opens an on-screen keyboard · ADD with an empty field opens the Second Life text box</div>
         <div class="scroll-list" id="accessList"></div>
       </div>
 
@@ -816,9 +821,9 @@
         <div class="card-header"><span class="card-title" data-i18n="discordTitle">DISCORD WEBHOOK (LIVE ALERTS)</span></div>
         <div class="setting-help" style="margin-bottom:8px" data-i18n="discordHelp">Paste your Discord Webhook URL to receive instant alerts on your phone or PC (100% free, native from LSL).</div>
         <div class="input-row">
-          <input type="url" id="discordUrl" placeholder="https://discord.com/api/webhooks/..." onclick="this.focus()">
+          <input type="text" id="discordUrl" placeholder="https://discord.com/api/webhooks/..." spellcheck="false" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();saveDiscord();}">
         </div>
-        <div class="setting-help" style="margin:-6px 0 10px">Tip: click SAVE WEBHOOK with an empty field to paste easily via Second Life text box (Ctrl+V).</div>
+        <div class="setting-help" style="margin:0 0 10px">Tip: click SAVE WEBHOOK with an empty field to paste easily via Second Life text box (Ctrl+V).</div>
         <div class="btn-group" style="margin-bottom:14px">
           <button class="btn btn-accent" onclick="saveDiscord()" data-i18n="saveWebhook">SAVE WEBHOOK</button>
           <button class="btn" onclick="testDiscord()" data-i18n="testWebhook">SEND TEST</button>
@@ -1928,8 +1933,17 @@
     jsonp('aegis-jsonp2', `lists?token=${encodeURIComponent(SL_TOKEN)}&pin=${encodeURIComponent(sessionPin)}&list=${encodeURIComponent(which || state.accessTab)}&cb=__aegisLists`);
   }
 
+  // Physical keyboard support for PIN modal (only active while PIN modal is open)
+  document.addEventListener('keydown', e => {
+    const pm = document.getElementById('pinModal');
+    if (!pm || !pm.classList.contains('open')) return;
+    if (e.key >= '0' && e.key <= '9') { e.preventDefault(); pinPress(e.key); }
+    else if (e.key === 'Backspace') { e.preventDefault(); pinBuffer = pinBuffer.slice(0, -1); updatePinDots(); }
+    else if (e.key === 'Escape') { e.preventDefault(); pinClose(); }
+  });
+
   // INIT (Apply buyer's real SL state)
-  const UI_BUILD = '2026-12-22.4';
+  const UI_BUILD = '2026-12-22.5';
   document.getElementById('mEjected').textContent = state.ejectedCount;
   document.getElementById('mZone').textContent = state.zone;
   document.getElementById('selZone').value = state.zone;
