@@ -884,8 +884,8 @@
 <!-- OWNER PIN KEYPAD MODAL -->
 <div id="pinModal">
   <div class="pin-box">
-    <div class="pin-title">OWNER PIN REQUIRED</div>
-    <div class="pin-sub">Enter the 4-digit PIN shown in your SL chat</div>
+    <div class="pin-title" id="pinTitle">OWNER PIN REQUIRED</div>
+    <div class="pin-sub" id="pinSub">Enter your 4-digit Console PIN</div>
     <div class="pin-dots" id="pinDots">_ _ _ _</div>
     <div class="pin-grid">
       <button class="pin-key" onclick="pinPress('1')">1</button>
@@ -1117,20 +1117,31 @@
     updateModeUI();
   }
 
-  // --- COMMAND DISPATCHER WITH OWNER 4-DIGIT PIN PROTECTION ---
+  // --- COMMAND DISPATCHER WITH FIRST-TIME 2x PIN SETUP & VERIFICATION ---
+  let hasPin = params.get('hasPin') === '1';
   let sessionPin = '';
   let pinBuffer = '';
+  let setupFirstPin = '';
   let pendingCmd = null;
 
   function openPinModal(cmdObj) {
     pendingCmd = cmdObj;
     pinBuffer = '';
+    setupFirstPin = '';
+    if (!hasPin) {
+      document.getElementById('pinTitle').textContent = 'CREATE YOUR 4-DIGIT PIN';
+      document.getElementById('pinSub').textContent   = 'First-time setup: choose your secret PIN';
+    } else {
+      document.getElementById('pinTitle').textContent = 'OWNER PIN REQUIRED';
+      document.getElementById('pinSub').textContent   = 'Enter your 4-digit Console PIN';
+    }
     updatePinDots();
     document.getElementById('pinModal').classList.add('open');
   }
   function pinClose() {
     document.getElementById('pinModal').classList.remove('open');
     pendingCmd = null;
+    setupFirstPin = '';
   }
   function pinClear() {
     pinBuffer = '';
@@ -1141,19 +1152,60 @@
     const empty = '_ '.repeat(4 - pinBuffer.length);
     document.getElementById('pinDots').textContent = (filled + empty).trim();
   }
-  function pinPress(digit) {
+  async function pinPress(digit) {
     if (pinBuffer.length >= 4) return;
     pinBuffer += digit;
     updatePinDots();
-    if (pinBuffer.length === 4) {
+    if (pinBuffer.length < 4) return;
+
+    if (!hasPin) {
+      // First-time setup requires entering the chosen PIN TWICE
+      if (!setupFirstPin) {
+        setupFirstPin = pinBuffer;
+        pinBuffer = '';
+        document.getElementById('pinTitle').textContent = 'CONFIRM YOUR PIN';
+        document.getElementById('pinSub').textContent   = 'Re-enter the same 4 digits to confirm';
+        updatePinDots();
+        return;
+      }
+      if (pinBuffer !== setupFirstPin) {
+        toast('PINs do not match — please try again');
+        setupFirstPin = '';
+        pinBuffer = '';
+        document.getElementById('pinTitle').textContent = 'CREATE YOUR 4-DIGIT PIN';
+        document.getElementById('pinSub').textContent   = 'Mismatch! Enter your 4-digit PIN again';
+        updatePinDots();
+        return;
+      }
+      // Confirmed! Save new PIN to LSL LinksetData
       sessionPin = pinBuffer;
+      hasPin = true;
       document.getElementById('pinModal').classList.remove('open');
-      toast('PIN unlocked for this viewer');
+      try {
+        await fetch(`${SL_API}/cmd`, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify({ token: SL_TOKEN, cmd: 'SET_PIN', pin: sessionPin })
+        });
+      } catch (e) {}
+      toast('PIN created & saved!');
       if (pendingCmd) {
         const c = pendingCmd;
         pendingCmd = null;
-        sendCmd(c.cmd, c.payload);
+        setTimeout(() => sendCmd(c.cmd, c.payload), 250);
       }
+      return;
+    }
+
+    // Normal unlock with existing PIN
+    sessionPin = pinBuffer;
+    document.getElementById('pinModal').classList.remove('open');
+    toast('PIN unlocked for this viewer');
+    if (pendingCmd) {
+      const c = pendingCmd;
+      pendingCmd = null;
+      sendCmd(c.cmd, c.payload);
     }
   }
 
