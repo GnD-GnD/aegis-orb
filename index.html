@@ -472,6 +472,36 @@
   }
   #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+  /* PIN LOCK OVERLAY (100% PER-VIEWER SECURITY) */
+  #pinModal {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(6, 9, 14, 0.92);
+    backdrop-filter: blur(8px);
+    display: none; align-items: center; justify-content: center;
+  }
+  #pinModal.open { display: flex; }
+  .pin-box {
+    width: 340px; padding: 24px;
+    background: #101622; border: 2px solid var(--accent);
+    border-radius: 16px; text-align: center;
+    box-shadow: 0 0 40px rgba(var(--accent-rgb), 0.28);
+  }
+  .pin-title { font-size: 18px; font-weight: 800; letter-spacing: 2px; color: var(--accent); }
+  .pin-sub { font-size: 13px; color: #9db0cc; margin: 6px 0 14px; }
+  .pin-dots {
+    font-size: 32px; letter-spacing: 14px; font-weight: 800;
+    background: #080b10; border: 1.5px solid var(--border);
+    border-radius: 10px; padding: 10px; margin-bottom: 14px;
+    color: #fff; min-height: 58px;
+  }
+  .pin-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .pin-key {
+    padding: 14px; font-size: 20px; font-weight: 800;
+    background: #182233; border: 1.5px solid rgba(255,255,255,0.12);
+    color: #fff; border-radius: 10px; cursor: pointer;
+  }
+  .pin-key:hover { background: rgba(var(--accent-rgb), 0.25); border-color: var(--accent); }
+
   /* Responsive fallback for narrower MOAP faces */
   @media (max-width: 820px) {
     #view-dashboard, #view-access, #view-shields, #view-alerts { grid-template-columns: 1fr; overflow-y: auto; }
@@ -851,6 +881,29 @@
 
 <div id="toast"></div>
 
+<!-- OWNER PIN KEYPAD MODAL -->
+<div id="pinModal">
+  <div class="pin-box">
+    <div class="pin-title">OWNER PIN REQUIRED</div>
+    <div class="pin-sub">Enter the 4-digit PIN shown in your SL chat</div>
+    <div class="pin-dots" id="pinDots">_ _ _ _</div>
+    <div class="pin-grid">
+      <button class="pin-key" onclick="pinPress('1')">1</button>
+      <button class="pin-key" onclick="pinPress('2')">2</button>
+      <button class="pin-key" onclick="pinPress('3')">3</button>
+      <button class="pin-key" onclick="pinPress('4')">4</button>
+      <button class="pin-key" onclick="pinPress('5')">5</button>
+      <button class="pin-key" onclick="pinPress('6')">6</button>
+      <button class="pin-key" onclick="pinPress('7')">7</button>
+      <button class="pin-key" onclick="pinPress('8')">8</button>
+      <button class="pin-key" onclick="pinPress('9')">9</button>
+      <button class="pin-key" style="font-size:14px;color:#ff7a92" onclick="pinClear()">CLR</button>
+      <button class="pin-key" onclick="pinPress('0')">0</button>
+      <button class="pin-key" style="font-size:14px;color:#9db0cc" onclick="pinClose()">ESC</button>
+    </div>
+  </div>
+</div>
+
 <script>
   // --- LIVE SL API BRIDGE DETECTION (100% INDIVIDUAL PER BUYER) ---
   const params   = new URLSearchParams(window.location.search);
@@ -1064,18 +1117,61 @@
     updateModeUI();
   }
 
-  // --- COMMAND DISPATCHER (SL LIVE OR DEMO) ---
+  // --- COMMAND DISPATCHER WITH OWNER 4-DIGIT PIN PROTECTION ---
+  let sessionPin = '';
+  let pinBuffer = '';
+  let pendingCmd = null;
+
+  function openPinModal(cmdObj) {
+    pendingCmd = cmdObj;
+    pinBuffer = '';
+    updatePinDots();
+    document.getElementById('pinModal').classList.add('open');
+  }
+  function pinClose() {
+    document.getElementById('pinModal').classList.remove('open');
+    pendingCmd = null;
+  }
+  function pinClear() {
+    pinBuffer = '';
+    updatePinDots();
+  }
+  function updatePinDots() {
+    const filled = '● '.repeat(pinBuffer.length);
+    const empty = '_ '.repeat(4 - pinBuffer.length);
+    document.getElementById('pinDots').textContent = (filled + empty).trim();
+  }
+  function pinPress(digit) {
+    if (pinBuffer.length >= 4) return;
+    pinBuffer += digit;
+    updatePinDots();
+    if (pinBuffer.length === 4) {
+      sessionPin = pinBuffer;
+      document.getElementById('pinModal').classList.remove('open');
+      toast('PIN unlocked for this viewer');
+      if (pendingCmd) {
+        const c = pendingCmd;
+        pendingCmd = null;
+        sendCmd(c.cmd, c.payload);
+      }
+    }
+  }
+
   async function sendCmd(cmd, payload = {}) {
     if (!IS_LIVE) return;
+    if (!sessionPin) {
+      openPinModal({ cmd, payload });
+      return;
+    }
     try {
       await fetch(`${SL_API}/cmd`, {
         method: 'POST',
         mode: 'no-cors',
         headers: { 'Content-Type': 'text/plain' },
-        body: JSON.stringify({ token: SL_TOKEN, cmd, ...payload })
+        body: JSON.stringify({ token: SL_TOKEN, pin: sessionPin, cmd, ...payload })
       });
     } catch (e) {
-      toast('Error de conexión con el Orb en SL');
+      toast('Connection error with AEGIS ORB');
     }
   }
 
