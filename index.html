@@ -157,8 +157,8 @@
     margin-bottom: 12px;
   }
   .card-title {
-    font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
-    text-transform: uppercase; color: var(--muted);
+    font-size: 13px; font-weight: 800; letter-spacing: 1.6px;
+    text-transform: uppercase; color: var(--accent);
   }
 
   /* VIEW 1: DASHBOARD */
@@ -169,73 +169,79 @@
 
   .dash-left {
     display: grid;
-    grid-template-rows: auto auto 1fr;
-    gap: 14px;
+    grid-template-rows: auto 1fr auto;
+    gap: 12px;
     min-height: 0;
   }
 
   .status-hero {
     display: flex; align-items: center; justify-content: space-between;
-    padding: 18px 20px;
+    padding: 14px 18px;
     background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.16), rgba(16, 22, 32, 0.92));
     border: 1px solid rgba(var(--accent-rgb), 0.42);
     border-radius: var(--radius);
   }
   .status-label { font-size: 11px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; }
   .status-value {
-    font-size: 34px; font-weight: 800; letter-spacing: 3px;
+    font-size: 32px; font-weight: 800; letter-spacing: 3px;
     color: var(--accent);
     text-shadow: 0 0 22px rgba(var(--accent-rgb), 0.45);
-    margin: 2px 0;
+    margin: 1px 0;
   }
   .status-desc { font-size: 12px; color: #c7d2e4; }
 
   .lockdown-btn {
-    background: rgba(255, 59, 92, 0.16);
-    border: 1.5px solid rgba(255, 59, 92, 0.65);
-    color: #ff6b85;
-    padding: 12px 16px; border-radius: 12px;
-    font-size: 12px; font-weight: 800; letter-spacing: 1.4px;
-    cursor: pointer; text-transform: uppercase;
-    display: flex; flex-direction: column; align-items: center; gap: 4px;
-    transition: all 0.2s;
-  }
-  .lockdown-btn:hover, .lockdown-btn.active {
-    background: var(--danger); color: #fff;
-    box-shadow: 0 0 22px rgba(255, 59, 92, 0.55);
-  }
-
-  .mode-grid {
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
-  }
-  .mode-btn {
-    background: var(--panel); border: 1px solid var(--border);
-    color: var(--muted); padding: 11px 8px; border-radius: 11px;
-    font-size: 11px; font-weight: 700; letter-spacing: 1px;
+    background: rgba(255, 59, 92, 0.18);
+    border: 2px solid rgba(255, 59, 92, 0.72);
+    color: #ff7a92;
+    padding: 13px 18px; border-radius: 12px;
+    font-size: 13px; font-weight: 800; letter-spacing: 1.5px;
     cursor: pointer; text-transform: uppercase;
     display: flex; flex-direction: column; align-items: center; gap: 5px;
     transition: all 0.2s;
   }
-  .mode-btn:hover { border-color: rgba(255,255,255,0.22); color: var(--text); }
+  .lockdown-btn:hover, .lockdown-btn.active {
+    background: var(--danger); color: #fff;
+    box-shadow: 0 0 24px rgba(255, 59, 92, 0.6);
+  }
+
+  .mode-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+    min-height: 0;
+  }
+  .mode-btn {
+    background: var(--panel); border: 1.5px solid var(--border);
+    color: #c5d1e3; padding: 14px 16px; border-radius: 13px;
+    font-size: 16px; font-weight: 800; letter-spacing: 1.6px;
+    cursor: pointer; text-transform: uppercase;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    transition: all 0.2s;
+  }
+  .mode-btn:hover { border-color: rgba(255,255,255,0.28); color: #fff; background: rgba(255,255,255,0.05); }
   .mode-btn.active {
-    background: rgba(var(--accent-rgb), 0.18);
+    background: rgba(var(--accent-rgb), 0.20);
     border-color: var(--accent);
     color: var(--accent);
-    box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.22);
+    box-shadow: 0 0 20px rgba(var(--accent-rgb), 0.28), inset 0 0 12px rgba(var(--accent-rgb), 0.12);
   }
-  .mode-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .mode-sub {
+    font-size: 11px; font-weight: 500; letter-spacing: 0.4px;
+    text-transform: none; color: var(--muted);
+  }
+  .mode-btn.active .mode-sub { color: #e2eaf6; }
+  .mode-dot { width: 11px; height: 11px; border-radius: 50%; box-shadow: 0 0 10px currentColor; }
 
   .metrics-grid {
-    display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
   }
   .metric-box {
     background: var(--panel); border: 1px solid var(--border);
-    border-radius: 12px; padding: 12px 14px;
-    display: flex; flex-direction: column; justify-content: space-between;
+    border-radius: 10px; padding: 9px 10px;
+    display: flex; flex-direction: column; justify-content: center;
   }
-  .metric-lbl { font-size: 10px; color: var(--muted); letter-spacing: 1.2px; text-transform: uppercase; }
-  .metric-val { font-size: 22px; font-weight: 700; margin-top: 4px; }
-  .metric-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .metric-lbl { font-size: 9px; color: var(--muted); letter-spacing: 0.8px; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .metric-val { font-size: 17px; font-weight: 800; margin-top: 3px; }
+  .metric-sub { font-size: 9.5px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   /* RADAR PANEL */
   .radar-card {
@@ -324,11 +330,11 @@
   .input-row { display: flex; gap: 8px; margin-bottom: 12px; }
   input[type="text"], input[type="url"], select {
     width: 100%;
-    background: rgba(8, 11, 16, 0.85);
-    border: 1px solid var(--border);
+    background: rgba(8, 11, 16, 0.9);
+    border: 1.5px solid rgba(255,255,255,0.14);
     color: var(--text);
-    padding: 10px 12px; border-radius: 9px;
-    font-size: 13px; outline: none;
+    padding: 11px 13px; border-radius: 10px;
+    font-size: 15px; font-weight: 600; outline: none;
   }
   input:focus, select:focus { border-color: var(--accent); }
 
@@ -339,49 +345,53 @@
     font-size: 13px;
   }
 
-  /* VIEW 4: SHIELDS & ZONES */
+  /* VIEW 4: SHIELDS & ZONES — LARGE WALL-READABLE LAYOUT */
   #view-shields {
     grid-template-columns: 1fr 1fr;
     gap: 16px;
   }
+  #view-shields .card, #view-alerts .card, #view-access .card {
+    justify-content: space-between;
+  }
   .setting-row {
     display: flex; align-items: center; justify-content: space-between;
-    padding: 11px 0;
-    border-bottom: 1px solid rgba(255,255,255,0.05);
-    gap: 12px;
+    padding: 13px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+    gap: 14px;
+    flex: 1;
   }
   .setting-row:last-child { border-bottom: none; }
-  .setting-name { font-size: 13px; font-weight: 600; }
-  .setting-help { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .setting-name { font-size: 16px; font-weight: 700; color: #f1f5fc; }
+  .setting-help { font-size: 13px; color: #9db0cc; margin-top: 3px; line-height: 1.3; }
 
-  /* Toggle Switch */
+  /* Bigger Wall-Friendly Toggle Switch */
   .switch {
-    position: relative; width: 44px; height: 24px; flex-shrink: 0;
+    position: relative; width: 54px; height: 30px; flex-shrink: 0;
   }
   .switch input { opacity: 0; width: 0; height: 0; }
   .slider {
     position: absolute; inset: 0; cursor: pointer;
-    background: rgba(255,255,255,0.12); border-radius: 999px;
-    transition: 0.25s; border: 1px solid var(--border);
+    background: rgba(255,255,255,0.14); border-radius: 999px;
+    transition: 0.25s; border: 1.5px solid rgba(255,255,255,0.18);
   }
   .slider::before {
-    content: ''; position: absolute; width: 18px; height: 18px;
-    left: 2px; top: 2px; border-radius: 50%; background: #fff;
+    content: ''; position: absolute; width: 22px; height: 22px;
+    left: 3px; top: 2.5px; border-radius: 50%; background: #fff;
     transition: 0.25s;
   }
-  .switch input:checked + .slider { background: rgba(var(--accent-rgb), 0.85); border-color: var(--accent); }
-  .switch input:checked + .slider::before { transform: translateX(20px); }
+  .switch input:checked + .slider { background: rgba(var(--accent-rgb), 0.9); border-color: var(--accent); }
+  .switch input:checked + .slider::before { transform: translateX(24px); }
 
   .bellisseria-banner {
-    background: rgba(34, 211, 138, 0.1);
-    border: 1px solid rgba(34, 211, 138, 0.35);
-    border-radius: 11px; padding: 12px 14px;
+    background: rgba(34, 211, 138, 0.13);
+    border: 1.5px solid rgba(34, 211, 138, 0.45);
+    border-radius: 12px; padding: 14px 16px;
     display: flex; align-items: center; justify-content: space-between;
-    margin-bottom: 10px;
+    margin-bottom: 6px;
   }
 
   input[type="range"] {
-    width: 140px; accent-color: var(--accent); cursor: pointer;
+    width: 160px; height: 8px; accent-color: var(--accent); cursor: pointer;
   }
 
   /* VIEW 5: ALERTS & DISCORD */
@@ -436,7 +446,7 @@
   .nav-btn {
     background: transparent; border: none; color: var(--muted);
     display: flex; align-items: center; justify-content: center; gap: 8px;
-    font-size: 12px; font-weight: 700; letter-spacing: 1px;
+    font-size: 13.5px; font-weight: 800; letter-spacing: 1px;
     text-transform: uppercase; cursor: pointer;
     position: relative; transition: all 0.2s;
   }
@@ -517,33 +527,37 @@
 
         <div class="mode-grid">
           <button class="mode-btn" data-m="STANDBY" onclick="setMode('STANDBY')">
-            <span class="mode-dot" style="background:#60a5fa"></span>
+            <span class="mode-dot" style="background:#60a5fa; color:#60a5fa"></span>
             <span>STANDBY</span>
+            <span class="mode-sub">Passive · No Eject</span>
           </button>
           <button class="mode-btn active" data-m="ARMED" onclick="setMode('ARMED')">
-            <span class="mode-dot" style="background:#f5a623"></span>
+            <span class="mode-dot" style="background:#f5a623; color:#f5a623"></span>
             <span>ARMED</span>
+            <span class="mode-sub">Active · Auto Eject</span>
           </button>
           <button class="mode-btn" data-m="SILENT" onclick="setMode('SILENT')">
-            <span class="mode-dot" style="background:#22d3ee"></span>
+            <span class="mode-dot" style="background:#22d3ee; color:#22d3ee"></span>
             <span>SILENT</span>
+            <span class="mode-sub">Spy · Private Alerts</span>
           </button>
           <button class="mode-btn" data-m="KNOCK" onclick="setMode('KNOCK')">
-            <span class="mode-dot" style="background:#a78bfa"></span>
+            <span class="mode-dot" style="background:#a78bfa; color:#a78bfa"></span>
             <span>KNOCK</span>
+            <span class="mode-sub">Doorbell · Ask Owner</span>
           </button>
         </div>
 
         <div class="metrics-grid">
           <div class="metric-box">
-            <div class="metric-lbl" data-i18n="onParcel">AVATARES EN PARCELA</div>
+            <div class="metric-lbl" data-i18n="onParcel">AVATARS</div>
             <div class="metric-val" id="mAvatars">3</div>
-            <div class="metric-sub" id="mThreats">1 alerta activa · 1 merodeador</div>
+            <div class="metric-sub" id="mThreats">1 alert · 1 lurker</div>
           </div>
           <div class="metric-box">
-            <div class="metric-lbl" data-i18n="zoneActive">ZONA DE PROTECCIÓN</div>
+            <div class="metric-lbl" data-i18n="zoneActive">ZONE</div>
             <div class="metric-val" id="mZone">PARCEL</div>
-            <div class="metric-sub" id="mHeight">Altura Z: 0m – 4096m</div>
+            <div class="metric-sub" id="mHeight">Z: 0m – 4096m</div>
           </div>
           <div class="metric-box">
             <div class="metric-lbl" data-i18n="ejectedTotal">EXPULSIONES (HISTORIAL)</div>
@@ -571,7 +585,7 @@
           <span class="legend-item"><span class="dot" style="color:var(--success)"></span>Whitelist</span>
           <span class="legend-item"><span class="dot" style="color:#f5a623"></span>Warning</span>
           <span class="legend-item"><span class="dot" style="color:var(--danger)"></span>Intruder</span>
-          <span class="legend-item"><span class="dot" style="color:var(--cyan)"></span>Lurker (Borde)</span>
+          <span class="legend-item"><span class="dot" style="color:var(--cyan)"></span><span data-i18n="lurkerLeg">Lurker (Border)</span></span>
         </div>
       </div>
     </section>
@@ -596,40 +610,40 @@
           <button class="subtab active" onclick="setAccessTab('whitelist', this)">Whitelist</button>
           <button class="subtab" onclick="setAccessTab('blacklist', this)">Blacklist</button>
           <button class="subtab" onclick="setAccessTab('admins', this)">Admins</button>
-          <button class="subtab" onclick="setAccessTab('passes', this)">Pases Temporales</button>
+          <button class="subtab" onclick="setAccessTab('passes', this)" data-i18n="tempPasses">Temp Passes</button>
         </div>
         <div class="input-row">
-          <input type="text" id="addUserInput" placeholder="Username (online u offline, o varios separados por coma)...">
-          <button class="btn btn-accent" onclick="addUser()" data-i18n="addBtn">AÑADIR</button>
+          <input type="text" id="addUserInput" placeholder="Username (online or offline, comma-separated)...">
+          <button class="btn btn-accent" onclick="addUser()" data-i18n="addBtn">ADD</button>
         </div>
         <div class="scroll-list" id="accessList"></div>
       </div>
 
       <div class="card">
-        <div class="card-header"><span class="card-title" data-i18n="quickAccess">REGLAS DE ACCESO</span></div>
+        <div class="card-header"><span class="card-title" data-i18n="quickAccess">ACCESS RULES</span></div>
         <div class="setting-row">
           <div>
-            <div class="setting-name" data-i18n="groupMode">Modo Grupo (Group Tag)</div>
-            <div class="setting-help" data-i18n="groupHelp">Permitir entrada libre a miembros del grupo</div>
+            <div class="setting-name" data-i18n="groupMode">Group Mode (Group Tag)</div>
+            <div class="setting-help" data-i18n="groupHelp">Allow free entry to land group members</div>
           </div>
           <label class="switch"><input type="checkbox" id="chkGroup" checked onchange="toggleSetting('groupMode', this.checked)"><span class="slider"></span></label>
         </div>
         <div class="setting-row">
           <div>
-            <div class="setting-name" data-i18n="repeatOffender">Anti-Reincidencia</div>
-            <div class="setting-help" data-i18n="repeatHelp">Expulsión inmediata si vuelve en &lt; 10 min</div>
+            <div class="setting-name" data-i18n="repeatOffender">Anti-Repeat Offender</div>
+            <div class="setting-help" data-i18n="repeatHelp">Instant ejection if returning within &lt; 10 min</div>
           </div>
           <label class="switch"><input type="checkbox" id="chkRepeat" checked onchange="toggleSetting('repeatInstant', this.checked)"><span class="slider"></span></label>
         </div>
         <div class="setting-row">
           <div>
-            <div class="setting-name" data-i18n="renterMode">Modo Inquilino (Renter)</div>
-            <div class="setting-help" data-i18n="renterHelp">Permite gestionar listas sin borrar al dueño</div>
+            <div class="setting-name" data-i18n="renterMode">Renter Mode</div>
+            <div class="setting-help" data-i18n="renterHelp">Manage guest lists without removing owner</div>
           </div>
           <label class="switch"><input type="checkbox" id="chkRenter" onchange="toggleSetting('renterMode', this.checked)"><span class="slider"></span></label>
         </div>
         <div style="margin-top:auto; padding-top:12px; font-size:11px; color:var(--muted);">
-          Almacenamiento: <strong style="color:var(--text)">LinksetData 128 KiB</strong> (Persistente tras reinicios)
+          <span data-i18n="storageLbl">Storage:</span> <strong style="color:var(--text)">LinksetData 128 KiB</strong> <span data-i18n="storageSub">(Persistent across restarts)</span>
         </div>
       </div>
     </section>
@@ -637,54 +651,54 @@
     <!-- 4. SHIELDS & ZONES -->
     <section id="view-shields" class="view">
       <div class="card">
-        <div class="card-header"><span class="card-title" data-i18n="zoneConfig">ZONA 3D Y COVENANT</span></div>
+        <div class="card-header"><span class="card-title" data-i18n="zoneConfig">3D ZONE &amp; COVENANT</span></div>
 
         <div class="bellisseria-banner">
           <div>
-            <div class="setting-name" style="color:var(--success)">Modo Linden Home / Bellisseria</div>
-            <div class="setting-help">Fuerza aviso ≥ 15s, solo Eject y límites estrictos de parcela</div>
+            <div class="setting-name" style="color:var(--success)" data-i18n="bellTitle">Linden Home / Bellisseria Mode</div>
+            <div class="setting-help" data-i18n="bellHelp">Enforces ≥ 15s warning, Eject-only &amp; strict parcel bounds</div>
           </div>
           <label class="switch"><input type="checkbox" id="chkBellisseria" onchange="toggleBellisseria(this.checked)"><span class="slider"></span></label>
         </div>
 
         <div class="setting-row">
           <div>
-            <div class="setting-name">Tipo de Zona</div>
-            <div class="setting-help">Parcela completa, Radio o Caja 3D (Skybox)</div>
+            <div class="setting-name" data-i18n="zoneType">Zone Type</div>
+            <div class="setting-help" data-i18n="zoneHelp">Full Sim, Parcel, Multi-Node, Radius or 3D Skybox</div>
           </div>
           <select id="selZone" style="width:155px" onchange="updateZone()">
-            <option value="SIM">Sim Completo</option>
-            <option value="PARCEL" selected>Toda la Parcela</option>
-            <option value="NODES">Multi-Zona (Nodos)</option>
-            <option value="RADIUS">Radio (Esfera)</option>
-            <option value="BOX3D">Caja 3D / Skybox</option>
+            <option value="SIM" data-i18n="optSim">Full Sim</option>
+            <option value="PARCEL" selected data-i18n="optParcel">Full Parcel</option>
+            <option value="NODES" data-i18n="optNodes">Multi-Zone (Nodes)</option>
+            <option value="RADIUS" data-i18n="optRadius">Radius (Sphere)</option>
+            <option value="BOX3D" data-i18n="optBox">3D Box / Skybox</option>
           </select>
         </div>
 
         <div class="setting-row">
           <div>
-            <div class="setting-name">Tiempo de Aviso: <strong id="lblWarn" style="color:var(--accent)">15s</strong></div>
-            <div class="setting-help">Cuenta regresiva antes de expulsar</div>
+            <div class="setting-name"><span data-i18n="warnTime">Warning Timer:</span> <strong id="lblWarn" style="color:var(--accent)">15s</strong></div>
+            <div class="setting-help" data-i18n="warnHelp">Countdown before ejecting intruder</div>
           </div>
           <input type="range" id="rngWarn" min="0" max="60" value="15" oninput="updateWarn(this.value)">
         </div>
 
         <div class="setting-row">
           <div>
-            <div class="setting-name">Acción al Intruso</div>
-            <div class="setting-help">Método de expulsión</div>
+            <div class="setting-name" data-i18n="intruderAction">Intruder Action</div>
+            <div class="setting-help" data-i18n="actionHelp">Removal method</div>
           </div>
           <select id="selAction" style="width:155px" onchange="toggleSetting('action', this.value)">
-            <option value="EJECT">Eject (Expulsar)</option>
-            <option value="TPHOME">Teleport Home</option>
-            <option value="BAN24">Eject + Ban 24h</option>
+            <option value="EJECT" data-i18n="actEject">Eject from Land</option>
+            <option value="TPHOME" data-i18n="actTp">Teleport Home</option>
+            <option value="BAN24" data-i18n="actBan">Eject + 24h Ban</option>
           </select>
         </div>
 
         <div class="setting-row">
           <div>
-            <div class="setting-name">Altura Mín / Máx (Z)</div>
-            <div class="setting-help">Ideal para proteger skybox o dejar volar arriba</div>
+            <div class="setting-name" data-i18n="heightZ">Min / Max Altitude (Z)</div>
+            <div class="setting-help" data-i18n="heightHelp">Protect skyboxes or allow flying overhead</div>
           </div>
           <div style="display:flex; gap:6px; width:155px">
             <input type="text" id="zMin" value="0" style="padding:7px; text-align:center" onchange="updateHeight()">
@@ -694,49 +708,49 @@
       </div>
 
       <div class="card">
-        <div class="card-header"><span class="card-title" data-i18n="heuristics">ESCUDOS INTELIGENTES (PRO)</span></div>
+        <div class="card-header"><span class="card-title" data-i18n="heuristics">SMART SHIELDS (PRO)</span></div>
 
         <div class="setting-row">
           <div>
-            <div class="setting-name">Filtro de Edad de Cuenta</div>
-            <div class="setting-help">Bloquea alts/griefers recién creados</div>
+            <div class="setting-name" data-i18n="ageFilter">Account Age Filter</div>
+            <div class="setting-help" data-i18n="ageHelp">Blocks newly created alts &amp; griefers</div>
           </div>
           <select id="selAge" style="width:130px" onchange="toggleSetting('minAge', this.value)">
-            <option value="0">Desactivado</option>
-            <option value="7">&lt; 7 días</option>
-            <option value="30" selected>&lt; 30 días</option>
-            <option value="90">&lt; 90 días</option>
+            <option value="0" data-i18n="optOff">Disabled</option>
+            <option value="7" data-i18n="opt7d">&lt; 7 days</option>
+            <option value="30" selected data-i18n="opt30d">&lt; 30 days</option>
+            <option value="90" data-i18n="opt90d">&lt; 90 days</option>
           </select>
         </div>
 
         <div class="setting-row">
           <div>
-            <div class="setting-name">Escudo Anti-Lag (Scripts / Peso)</div>
-            <div class="setting-help">Avisa/expulsa avatares con &gt; 25 MB de scripts</div>
+            <div class="setting-name" data-i18n="antiLagTitle">Anti-Lag Shield (Script Memory)</div>
+            <div class="setting-help" data-i18n="antiLagHelp">Warns/ejects avatars with &gt; 25 MB scripts</div>
           </div>
           <label class="switch"><input type="checkbox" id="chkAntiLag" checked onchange="toggleSetting('antiLag', this.checked)"><span class="slider"></span></label>
         </div>
 
         <div class="setting-row">
           <div>
-            <div class="setting-name">Radar de Merodeadores (Anti-Cam)</div>
-            <div class="setting-help">Alerta si alguien espía quieto en el borde &gt; 3 min</div>
+            <div class="setting-name" data-i18n="lurkerTitle">Perimeter Lurker Radar (Anti-Cam)</div>
+            <div class="setting-help" data-i18n="lurkerHelp">Alerts if someone camps near border &gt; 3 min</div>
           </div>
           <label class="switch"><input type="checkbox" id="chkLurker" checked onchange="toggleSetting('lurkerWatch', this.checked)"><span class="slider"></span></label>
         </div>
 
         <div class="setting-row">
           <div>
-            <div class="setting-name">Smart Home Link (Persianas/Domo)</div>
-            <div class="setting-help">Envía señal automática al detectar intrusos</div>
+            <div class="setting-name" data-i18n="smartHomeTitle">Smart Home Link (Blinds / Dome)</div>
+            <div class="setting-help" data-i18n="smartHomeHelp">Sends automatic signal when intruders detected</div>
           </div>
           <label class="switch"><input type="checkbox" id="chkSmartHome" onchange="toggleSetting('smartHomeLink', this.checked)"><span class="slider"></span></label>
         </div>
 
         <div class="setting-row">
           <div>
-            <div class="setting-name">Sincronización Multi-Orb (Sim)</div>
-            <div class="setting-help">Comparte listas con otros AEGIS ORB en la región</div>
+            <div class="setting-name" data-i18n="meshSyncTitle">Multi-Orb Sync (Region)</div>
+            <div class="setting-help" data-i18n="meshSyncHelp">Shares lists with other AEGIS ORB units in sim</div>
           </div>
           <label class="switch"><input type="checkbox" id="chkMeshSync" checked onchange="toggleSetting('meshSync', this.checked)"><span class="slider"></span></label>
         </div>
@@ -746,34 +760,34 @@
     <!-- 5. ALERTS & DISCORD -->
     <section id="view-alerts" class="view">
       <div class="card">
-        <div class="card-header"><span class="card-title">DISCORD WEBHOOK (ALERTAS EN VIVO)</span></div>
-        <div class="setting-help" style="margin-bottom:8px">Pega la URL de tu Webhook de Discord para recibir alertas instantáneas en tu celular o PC (100% gratis, directo desde LSL).</div>
+        <div class="card-header"><span class="card-title" data-i18n="discordTitle">DISCORD WEBHOOK (LIVE ALERTS)</span></div>
+        <div class="setting-help" style="margin-bottom:8px" data-i18n="discordHelp">Paste your Discord Webhook URL to receive instant alerts on your phone or PC (100% free, native from LSL).</div>
         <div class="input-row">
           <input type="url" id="discordUrl" placeholder="https://discord.com/api/webhooks/...">
         </div>
         <div class="btn-group" style="margin-bottom:14px">
-          <button class="btn btn-accent" onclick="saveDiscord()">GUARDAR WEBHOOK</button>
-          <button class="btn" onclick="testDiscord()">ENVIAR PRUEBA</button>
+          <button class="btn btn-accent" onclick="saveDiscord()" data-i18n="saveWebhook">SAVE WEBHOOK</button>
+          <button class="btn" onclick="testDiscord()" data-i18n="testWebhook">SEND TEST</button>
         </div>
 
         <div class="setting-row">
-          <div class="setting-name">Alertar intrusos y expulsiones</div>
+          <div class="setting-name" data-i18n="alIntruders">Alert intruders &amp; ejections</div>
           <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
         </div>
         <div class="setting-row">
-          <div class="setting-name">Alertar merodeadores (Borde)</div>
+          <div class="setting-name" data-i18n="alLurkers">Alert border lurkers</div>
           <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
         </div>
         <div class="setting-row">
-          <div class="setting-name">Alertar bloqueos Anti-Lag / Edad</div>
+          <div class="setting-name" data-i18n="alShields">Alert Anti-Lag / Account Age blocks</div>
           <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
         </div>
       </div>
 
       <div class="card">
         <div class="card-header">
-          <span class="card-title">REGISTRO DE EVENTOS (LOG)</span>
-          <button class="btn" onclick="clearLogs()">LIMPIAR</button>
+          <span class="card-title" data-i18n="eventLog">SECURITY EVENT LOG</span>
+          <button class="btn" onclick="clearLogs()" data-i18n="clearBtn">CLEAR</button>
         </div>
         <div class="scroll-list" id="logList"></div>
       </div>
@@ -783,20 +797,20 @@
     <section id="view-nodes" class="view">
       <div class="card">
         <div class="card-header">
-          <span class="card-title" data-i18n="meshNodesTitle">RED DE NODOS / REPETIDORES (ESTILO WI-FI MESH)</span>
+          <span class="card-title" data-i18n="meshNodesTitle">MESH REPEATER NODES (MULTI-ZONE / SKYBOXES)</span>
           <div class="btn-group">
-            <button class="btn btn-accent" onclick="addDemoNode()">+ Vincular Nodo</button>
+            <button class="btn btn-accent" onclick="addDemoNode()" data-i18n="pairNode">+ Pair Node</button>
           </div>
         </div>
 
         <div class="scope-bar">
-          <button class="scope-btn" data-scope="SIM" onclick="setScope('SIM', this)">SIM COMPLETO</button>
-          <button class="scope-btn" data-scope="PARCEL" onclick="setScope('PARCEL', this)">PARCELA COMPLETA</button>
-          <button class="scope-btn active" data-scope="NODES" onclick="setScope('NODES', this)">MULTI-ZONA (NODOS)</button>
+          <button class="scope-btn" data-scope="SIM" onclick="setScope('SIM', this)" data-i18n="scopeSim">FULL SIM</button>
+          <button class="scope-btn" data-scope="PARCEL" onclick="setScope('PARCEL', this)" data-i18n="scopeParcel">FULL PARCEL</button>
+          <button class="scope-btn active" data-scope="NODES" onclick="setScope('NODES', this)" data-i18n="scopeNodes">MULTI-ZONE (NODES)</button>
         </div>
 
-        <div class="setting-help" style="margin-bottom:10px">
-          Cada repetidor (<strong>AEGIS Node</strong>) protege solo su propia altura/caja 3D (ej. Suelo sí, Skybox 1 sí, Skybox 2 libre). Se controlan desde aquí o tocando directamente cada nodo.
+        <div class="setting-help" style="margin-bottom:10px" data-i18n="nodesHelp">
+          Each repeater (AEGIS Node) protects only its own 3D box/height (e.g. Ground ON, Skybox 1 ON, Skybox 2 FREE). Control them here or by touching each node directly.
         </div>
 
         <div class="scroll-list" id="nodesList"></div>
@@ -836,91 +850,117 @@
 <div id="toast"></div>
 
 <script>
-  // --- LIVE SL API BRIDGE DETECTION ---
-  const params = new URLSearchParams(window.location.search);
-  const SL_API = params.get('api');       // Provided automatically by LSL llRequestURL()
-  const SL_TOKEN = params.get('token');   // Session security token
-  const IS_LIVE = Boolean(SL_API && SL_TOKEN);
+  // --- LIVE SL API BRIDGE DETECTION (100% INDIVIDUAL PER BUYER) ---
+  const params   = new URLSearchParams(window.location.search);
+  const SL_API   = params.get('api');     // Unique per-console llRequestSecureURL()
+  const SL_TOKEN = params.get('token');   // Unique per-session security token
+  const IS_LIVE  = Boolean(SL_API && SL_TOKEN);
+
+  const BUYER_OWNER  = params.get('owner')  || 'Owner';
+  const BUYER_PARCEL = params.get('parcel') || 'SMART SECURITY CONSOLE · v1.0';
+  const INIT_MODE    = params.get('mode')   || (IS_LIVE ? 'STANDBY' : 'ARMED');
+  const INIT_SCOPE   = params.get('scope')  || 'PARCEL';
+  const INIT_WARN    = Number(params.get('warn') || 15);
+  const INIT_BELL    = params.get('bell') === '1';
+  const INIT_EJECTS  = Number(params.get('ejects') || (IS_LIVE ? 0 : 14));
 
   if (IS_LIVE) {
     const b = document.getElementById('connBadge');
     b.className = 'pill-badge live';
     document.getElementById('connText').textContent = 'SL LIVE LINK';
+    document.getElementById('parcelName').textContent = BUYER_PARCEL.toUpperCase() + ' · AEGIS v1.0';
+    // Hide Demo-only buttons in production buyer units
+    document.querySelectorAll('[data-i18n="simBtn"]').forEach(el => el.style.display = 'none');
   }
 
-  // --- STATE ---
+  // --- STATE (ISOLATED PER BUYER IN LIVE MODE; DEMO DATA ONLY OUTSIDE SL) ---
   const state = {
     lang: 'en',
-    mode: 'ARMED',
-    prevMode: 'ARMED',
-    bellisseria: false,
-    zone: 'PARCEL',
-    warnSec: 15,
+    mode: INIT_MODE,
+    prevMode: INIT_MODE === 'LOCKDOWN' ? 'ARMED' : INIT_MODE,
+    bellisseria: INIT_BELL,
+    zone: INIT_SCOPE,
+    warnSec: INIT_WARN,
     action: 'EJECT',
     zMin: 0,
     zMax: 4096,
-    ejectedCount: 14,
+    ejectedCount: INIT_EJECTS,
     accessTab: 'whitelist',
-    lists: {
-      whitelist: ['Itchy Larsson', 'Luna Sterling', 'Marco Vance'],
+    lists: IS_LIVE ? {
+      whitelist: [BUYER_OWNER],
+      blacklist: [],
+      admins: [BUYER_OWNER],
+      passes: []
+    } : {
+      whitelist: ['Owner Demo', 'Luna Sterling', 'Marco Vance'],
       blacklist: ['GrieferAlt99', 'SpamBot2026'],
-      admins: ['Itchy Larsson'],
+      admins: ['Owner Demo'],
       passes: [
-        { name: 'Elena Photo', expires: '52m restantes' },
-        { name: 'Alex Builder', expires: '23h 14m restantes' }
+        { name: 'Elena Photo', expires: '52m left' },
+        { name: 'Alex Builder', expires: '23h 14m left' }
       ]
     },
-    avatars: [
-      { id: '1', name: 'Itchy Larsson', status: 'WHITELIST', dist: 4, z: 24, age: 3420, mem: 4.2, x: 0.12, y: -0.08, vx: 0.001, vy: 0.0008 },
+    avatars: IS_LIVE ? [
+      { id: 'owner', name: BUYER_OWNER, status: 'WHITELIST', dist: 2, z: 25, age: 0, mem: 0, x: 0.05, y: 0.05, vx: 0, vy: 0 }
+    ] : [
+      { id: '1', name: 'Owner Demo', status: 'WHITELIST', dist: 4, z: 24, age: 3420, mem: 4.2, x: 0.12, y: -0.08, vx: 0.001, vy: 0.0008 },
       { id: '2', name: 'Luna Sterling', status: 'WHITELIST', dist: 14, z: 24, age: 1240, mem: 6.8, x: -0.28, y: 0.22, vx: -0.0012, vy: 0.001 },
       { id: '3', name: 'ShadowGuest01', status: 'WARNING', dist: 21, z: 25, age: 5, mem: 28.4, countdown: 14, x: 0.44, y: 0.31, vx: -0.002, vy: -0.0015 },
       { id: '4', name: 'CuriousNeighbor', status: 'LURKER', dist: 34, z: 24, age: 890, mem: 5.1, x: -0.78, y: -0.45, vx: 0.0002, vy: 0.0002 }
     ],
-    scope: 'NODES',
-    nodes: [
-      { id: 'MAIN', name: 'Consola Principal · Suelo', zRange: '0m – 90m', radius: 'Parcela', mode: 'ARMED', listPolicy: 'GLOBAL', renter: 'Dueño' },
-      { id: 'N-01', name: 'Skybox Loft (Piso 1)', zRange: '1500m – 1560m', radius: 'Caja 32×32m', mode: 'ARMED', listPolicy: 'PROPIA', renter: 'Inquilino: Luna' },
-      { id: 'N-02', name: 'Skybox Estudio Foto', zRange: '2500m – 2550m', radius: 'Caja 24×24m', mode: 'STANDBY', listPolicy: 'GLOBAL', renter: 'Acceso Libre' },
-      { id: 'N-03', name: 'VIP Club Room', zRange: '45m – 65m', radius: 'Radio 15m', mode: 'LOCKDOWN', listPolicy: 'PROPIA', renter: 'Solo VIPs' }
+    scope: INIT_SCOPE,
+    nodes: IS_LIVE ? [
+      { id: 'MAIN', name: BUYER_PARCEL + ' · Main Console', zRange: '0m – 4096m', radius: INIT_SCOPE, mode: INIT_MODE, listPolicy: 'GLOBAL', renter: BUYER_OWNER }
+    ] : [
+      { id: 'MAIN', name: 'Main Console · Ground', zRange: '0m – 90m', radius: 'Parcel', mode: 'ARMED', listPolicy: 'GLOBAL', renter: 'Owner' },
+      { id: 'N-01', name: 'Skybox Loft (Floor 1)', zRange: '1500m – 1560m', radius: 'Box 32×32m', mode: 'ARMED', listPolicy: 'LOCAL', renter: 'Renter: Luna' },
+      { id: 'N-02', name: 'Skybox Photo Studio', zRange: '2500m – 2550m', radius: 'Box 24×24m', mode: 'STANDBY', listPolicy: 'GLOBAL', renter: 'Open Access' },
+      { id: 'N-03', name: 'VIP Club Room', zRange: '45m – 65m', radius: 'Radius 15m', mode: 'LOCKDOWN', listPolicy: 'LOCAL', renter: 'VIPs Only' }
     ],
-    logs: [
-      { time: '20:44:12', msg: 'Alerta Anti-Lag: ShadowGuest01 (28.4 MB scripts · 5 días edad)' },
-      { time: '20:41:05', msg: 'Merodeador detectado en borde Oeste: CuriousNeighbor (> 3 min)' },
-      { time: '19:58:30', msg: 'Expulsado: GrieferAlt99 (Blacklist · Expulsión instantánea)' },
-      { time: '18:12:00', msg: 'Sistema AEGIS ORB iniciado · LinksetData cargado (100%)' }
+    logs: IS_LIVE ? [
+      { time: new Date().toTimeString().slice(0, 8), msg: `AEGIS ORB live link connected · Parcel: ${BUYER_PARCEL} · Owner: ${BUYER_OWNER}` }
+    ] : [
+      { time: '20:44:12', msg: 'Anti-Lag Alert: ShadowGuest01 (28.4 MB scripts · 5d account age)' },
+      { time: '20:41:05', msg: 'Border Lurker detected (West): CuriousNeighbor (> 3 min)' },
+      { time: '19:58:30', msg: 'Ejected: GrieferAlt99 (Blacklist · Instant removal)' },
+      { time: '18:12:00', msg: 'AEGIS ORB initialized · LinksetData loaded (100%)' }
     ]
   };
 
-  // --- I18N ---
+  // --- I18N (100% FULL COVERAGE: EN, ES, PT) ---
   const i18n = {
-    es: {
-      systemStatus: 'ESTADO DEL SISTEMA', onParcel: 'AVATARES EN PARCELA',
-      zoneActive: 'ZONA DE PROTECCIÓN', ejectedTotal: 'EXPULSIONES (HISTORIAL)',
-      persistent: 'Memoria persistente LinksetData', performance: 'RENDIMIENTO / LAG',
-      liveRadar: 'RADAR TÁCTICO EN VIVO', showHolo: 'VER HOLOGRAMA 3D',
-      detectedNow: 'AVATARES DETECTADOS EN TIEMPO REAL', simBtn: '+ Simular Intruso (Demo)',
-      addBtn: 'AÑADIR', quickAccess: 'REGLAS DE ACCESO', zoneConfig: 'ZONA 3D Y COVENANT',
-      heuristics: 'ESCUDOS INTELIGENTES (PRO)', navDash: 'Panel', navRadar: 'Radar',
-      navAccess: 'Accesos', navShields: 'Escudos', navAlerts: 'Discord / Log', navNodes: 'Nodos',
-      meshNodesTitle: 'RED DE NODOS / REPETIDORES (ESTILO WI-FI MESH)',
-      modes: {
-        STANDBY: 'En espera · Escaneo pasivo sin expulsiones',
-        ARMED: 'Protección activa · Aviso antes de expulsar intrusos',
-        SILENT: 'Modo espía · Registra y alerta en privado sin expulsar',
-        KNOCK: 'Modo timbre · Pide permiso al dueño antes de expulsar',
-        LOCKDOWN: 'CIERRE TOTAL · Expulsión inmediata sin aviso'
-      }
-    },
     en: {
-      systemStatus: 'SYSTEM STATUS', onParcel: 'AVATARS ON PARCEL',
-      zoneActive: 'PROTECTION ZONE', ejectedTotal: 'TOTAL EJECTIONS',
-      persistent: 'Persistent LinksetData storage', performance: 'PERFORMANCE / LAG',
-      liveRadar: 'LIVE TACTICAL RADAR', showHolo: 'SHOW 3D HOLOGRAM',
+      systemStatus: 'SYSTEM STATUS', onParcel: 'AVATARS', zoneActive: 'ZONE',
+      ejectedTotal: 'EJECTIONS', persistent: 'LinksetData persistent', performance: 'LAG',
+      liveRadar: 'LIVE TACTICAL RADAR', showHolo: 'SHOW 3D HOLOGRAM', lurkerLeg: 'Lurker (Border)',
       detectedNow: 'REAL-TIME DETECTED AVATARS', simBtn: '+ Simulate Intruder (Demo)',
-      addBtn: 'ADD', quickAccess: 'ACCESS RULES', zoneConfig: '3D ZONE & COVENANT',
-      heuristics: 'SMART SHIELDS (PRO)', navDash: 'Dashboard', navRadar: 'Radar',
-      navAccess: 'Access', navShields: 'Shields', navAlerts: 'Discord / Log', navNodes: 'Nodes',
-      meshNodesTitle: 'MESH REPEATER NODES (MULTI-ZONE / SKYBOXES)',
+      tempPasses: 'Temp Passes', addBtn: 'ADD', quickAccess: 'ACCESS RULES',
+      groupMode: 'Group Mode (Group Tag)', groupHelp: 'Allow free entry to land group members',
+      repeatOffender: 'Anti-Repeat Offender', repeatHelp: 'Instant ejection if returning within < 10 min',
+      renterMode: 'Renter Mode', renterHelp: 'Manage guest lists without removing owner',
+      storageLbl: 'Storage:', storageSub: '(Persistent across restarts)',
+      zoneConfig: '3D ZONE & COVENANT', bellTitle: 'Linden Home / Bellisseria Mode',
+      bellHelp: 'Enforces ≥ 15s warning, Eject-only & strict parcel bounds',
+      zoneType: 'Zone Type', zoneHelp: 'Full Sim, Parcel, Multi-Node, Radius or 3D Skybox',
+      optSim: 'Full Sim', optParcel: 'Full Parcel', optNodes: 'Multi-Zone (Nodes)', optRadius: 'Radius (Sphere)', optBox: '3D Box / Skybox',
+      warnTime: 'Warning Timer:', warnHelp: 'Countdown before ejecting intruder',
+      intruderAction: 'Intruder Action', actionHelp: 'Removal method',
+      actEject: 'Eject from Land', actTp: 'Teleport Home', actBan: 'Eject + 24h Ban',
+      heightZ: 'Min / Max Altitude (Z)', heightHelp: 'Protect skyboxes or allow flying overhead',
+      heuristics: 'SMART SHIELDS (PRO)', ageFilter: 'Account Age Filter', ageHelp: 'Blocks newly created alts & griefers',
+      optOff: 'Disabled', opt7d: '< 7 days', opt30d: '< 30 days', opt90d: '< 90 days',
+      antiLagTitle: 'Anti-Lag Shield (Script Memory)', antiLagHelp: 'Warns/ejects avatars with > 25 MB scripts',
+      lurkerTitle: 'Perimeter Lurker Radar (Anti-Cam)', lurkerHelp: 'Alerts if someone camps near border > 3 min',
+      smartHomeTitle: 'Smart Home Link (Blinds / Dome)', smartHomeHelp: 'Sends automatic signal when intruders detected',
+      meshSyncTitle: 'Multi-Orb Sync (Region)', meshSyncHelp: 'Shares lists with other AEGIS ORB units in sim',
+      discordTitle: 'DISCORD WEBHOOK (LIVE ALERTS)', discordHelp: 'Paste your Discord Webhook URL to receive instant alerts on your phone or PC (100% free, native from LSL).',
+      saveWebhook: 'SAVE WEBHOOK', testWebhook: 'SEND TEST',
+      alIntruders: 'Alert intruders & ejections', alLurkers: 'Alert border lurkers', alShields: 'Alert Anti-Lag / Account Age blocks',
+      eventLog: 'SECURITY EVENT LOG', clearBtn: 'CLEAR',
+      meshNodesTitle: 'MESH REPEATER NODES (MULTI-ZONE / SKYBOXES)', pairNode: '+ Pair Node',
+      scopeSim: 'FULL SIM', scopeParcel: 'FULL PARCEL', scopeNodes: 'MULTI-ZONE (NODES)',
+      nodesHelp: 'Each repeater (AEGIS Node) protects only its own 3D box/height (e.g. Ground ON, Skybox 1 ON, Skybox 2 FREE). Control them here or by touching each node directly.',
+      navDash: 'Dashboard', navRadar: 'Radar', navAccess: 'Access', navShields: 'Shields', navAlerts: 'Discord / Log', navNodes: 'Nodes',
       modes: {
         STANDBY: 'Standby · Passive monitoring, no ejections',
         ARMED: 'Active protection · Warning timer before ejection',
@@ -929,16 +969,78 @@
         LOCKDOWN: 'FULL LOCKDOWN · Instant ejection without warning'
       }
     },
+    es: {
+      systemStatus: 'ESTADO DEL SISTEMA', onParcel: 'AVATARES', zoneActive: 'ZONA',
+      ejectedTotal: 'EXPULSIONES', persistent: 'Memoria LinksetData', performance: 'LAG',
+      liveRadar: 'RADAR TÁCTICO EN VIVO', showHolo: 'VER HOLOGRAMA 3D', lurkerLeg: 'Merodeador (Borde)',
+      detectedNow: 'AVATARES DETECTADOS EN TIEMPO REAL', simBtn: '+ Simular Intruso (Demo)',
+      tempPasses: 'Pases Temporales', addBtn: 'AÑADIR', quickAccess: 'REGLAS DE ACCESO',
+      groupMode: 'Modo Grupo (Group Tag)', groupHelp: 'Permitir entrada libre a miembros del grupo',
+      repeatOffender: 'Anti-Reincidencia', repeatHelp: 'Expulsión inmediata si vuelve en < 10 min',
+      renterMode: 'Modo Inquilino (Renter)', renterHelp: 'Permite gestionar listas sin borrar al dueño',
+      storageLbl: 'Almacenamiento:', storageSub: '(Persistente tras reinicios)',
+      zoneConfig: 'ZONA 3D Y COVENANT', bellTitle: 'Modo Linden Home / Bellisseria',
+      bellHelp: 'Fuerza aviso ≥ 15s, solo Eject y límites estrictos de parcela',
+      zoneType: 'Tipo de Zona', zoneHelp: 'Sim, Parcela, Nodos, Radio o Skybox 3D',
+      optSim: 'Sim Completo', optParcel: 'Toda la Parcela', optNodes: 'Multi-Zona (Nodos)', optRadius: 'Radio (Esfera)', optBox: 'Caja 3D / Skybox',
+      warnTime: 'Tiempo de Aviso:', warnHelp: 'Cuenta regresiva antes de expulsar',
+      intruderAction: 'Acción al Intruso', actionHelp: 'Método de expulsión',
+      actEject: 'Eject (Expulsar)', actTp: 'Teleport Home', actBan: 'Eject + Ban 24h',
+      heightZ: 'Altura Mín / Máx (Z)', heightHelp: 'Proteger skybox o dejar volar por arriba',
+      heuristics: 'ESCUDOS INTELIGENTES (PRO)', ageFilter: 'Filtro de Edad de Cuenta', ageHelp: 'Bloquea alts y griefers recién creados',
+      optOff: 'Desactivado', opt7d: '< 7 días', opt30d: '< 30 días', opt90d: '< 90 días',
+      antiLagTitle: 'Escudo Anti-Lag (Scripts / Peso)', antiLagHelp: 'Avisa/expulsa avatares con > 25 MB de scripts',
+      lurkerTitle: 'Radar de Merodeadores (Anti-Cam)', lurkerHelp: 'Alerta si alguien espía quieto en el borde > 3 min',
+      smartHomeTitle: 'Smart Home Link (Persianas/Domo)', smartHomeHelp: 'Envía señal automática al detectar intrusos',
+      meshSyncTitle: 'Sincronización Multi-Orb (Sim)', meshSyncHelp: 'Comparte listas con otros AEGIS ORB en la región',
+      discordTitle: 'DISCORD WEBHOOK (ALERTAS EN VIVO)', discordHelp: 'Pega la URL de tu Webhook de Discord para recibir alertas en tu celular o PC (100% gratis, directo desde LSL).',
+      saveWebhook: 'GUARDAR WEBHOOK', testWebhook: 'ENVIAR PRUEBA',
+      alIntruders: 'Alertar intrusos y expulsiones', alLurkers: 'Alertar merodeadores (Borde)', alShields: 'Alertar bloqueos Anti-Lag / Edad',
+      eventLog: 'REGISTRO DE EVENTOS (LOG)', clearBtn: 'LIMPIAR',
+      meshNodesTitle: 'RED DE NODOS / REPETIDORES (MULTI-ZONA / SKYBOX)', pairNode: '+ Vincular Nodo',
+      scopeSim: 'SIM COMPLETO', scopeParcel: 'PARCELA COMPLETA', scopeNodes: 'MULTI-ZONA (NODOS)',
+      nodesHelp: 'Cada repetidor (AEGIS Node) protege solo su propia altura/caja 3D (ej. Suelo sí, Skybox 1 sí, Skybox 2 libre). Se controlan desde aquí o tocando cada nodo.',
+      navDash: 'Panel', navRadar: 'Radar', navAccess: 'Accesos', navShields: 'Escudos', navAlerts: 'Discord / Log', navNodes: 'Nodos',
+      modes: {
+        STANDBY: 'En espera · Escaneo pasivo sin expulsiones',
+        ARMED: 'Protección activa · Aviso antes de expulsar intrusos',
+        SILENT: 'Modo espía · Registra y alerta en privado sin expulsar',
+        KNOCK: 'Modo timbre · Pide permiso al dueño antes de expulsar',
+        LOCKDOWN: 'CIERRE TOTAL · Expulsión inmediata sin aviso'
+      }
+    },
     pt: {
-      systemStatus: 'STATUS DO SISTEMA', onParcel: 'AVATARES NO TERRENO',
-      zoneActive: 'ZONA DE PROTEÇÃO', ejectedTotal: 'EXPULSÕES (HISTÓRICO)',
-      persistent: 'Memória persistente LinksetData', performance: 'DESEMPENHO / LAG',
-      liveRadar: 'RADAR TÁTICO AO VIVO', showHolo: 'VER HOLOGRAMA 3D',
+      systemStatus: 'STATUS DO SISTEMA', onParcel: 'AVATARES', zoneActive: 'ZONA',
+      ejectedTotal: 'EXPULSÕES', persistent: 'Memória LinksetData', performance: 'LAG',
+      liveRadar: 'RADAR TÁTICO AO VIVO', showHolo: 'VER HOLOGRAMA 3D', lurkerLeg: 'Espião (Borda)',
       detectedNow: 'AVATARES DETECTADOS EM TEMPO REAL', simBtn: '+ Simular Intruso (Demo)',
-      addBtn: 'ADICIONAR', quickAccess: 'REGRAS DE ACESSO', zoneConfig: 'ZONA 3D E COVENANT',
-      heuristics: 'ESCUDOS INTELIGENTES (PRO)', navDash: 'Painel', navRadar: 'Radar',
-      navAccess: 'Acessos', navShields: 'Escudos', navAlerts: 'Discord / Log', navNodes: 'Nós',
-      meshNodesTitle: 'REDE DE NÓS / REPETIDORES (MULTI-ZONA / SKYBOX)',
+      tempPasses: 'Passes Temporários', addBtn: 'ADICIONAR', quickAccess: 'REGRAS DE ACESSO',
+      groupMode: 'Modo Grupo (Group Tag)', groupHelp: 'Permitir entrada livre para membros do grupo',
+      repeatOffender: 'Anti-Reincidência', repeatHelp: 'Expulsão imediata se voltar em < 10 min',
+      renterMode: 'Modo Inquilino (Renter)', renterHelp: 'Gerencia listas sem remover o proprietário',
+      storageLbl: 'Armazenamento:', storageSub: '(Persistente após reinícios)',
+      zoneConfig: 'ZONA 3D E COVENANT', bellTitle: 'Modo Linden Home / Bellisseria',
+      bellHelp: 'Força aviso ≥ 15s, apenas Eject e limites da parcela',
+      zoneType: 'Tipo de Zona', zoneHelp: 'Sim, Parcela, Nós, Raio ou Skybox 3D',
+      optSim: 'Sim Completo', optParcel: 'Parcela Completa', optNodes: 'Multi-Zona (Nós)', optRadius: 'Raio (Esfera)', optBox: 'Caixa 3D / Skybox',
+      warnTime: 'Tempo de Aviso:', warnHelp: 'Contagem regressiva antes de expulsar',
+      intruderAction: 'Ação ao Intruso', actionHelp: 'Método de expulsão',
+      actEject: 'Eject (Expulsar)', actTp: 'Teleport Home', actBan: 'Eject + Ban 24h',
+      heightZ: 'Altura Mín / Máx (Z)', heightHelp: 'Proteger skybox ou permitir voar acima',
+      heuristics: 'ESCUDOS INTELIGENTES (PRO)', ageFilter: 'Filtro de Idade da Conta', ageHelp: 'Bloqueia alts e griefers recém-criados',
+      optOff: 'Desativado', opt7d: '< 7 dias', opt30d: '< 30 dias', opt90d: '< 90 dias',
+      antiLagTitle: 'Escudo Anti-Lag (Scripts)', antiLagHelp: 'Avisa/expulsa avatares com > 25 MB de scripts',
+      lurkerTitle: 'Radar de Espiões (Anti-Cam)', lurkerHelp: 'Alerta se alguém ficar parado na borda > 3 min',
+      smartHomeTitle: 'Smart Home Link (Persianas/Domo)', smartHomeHelp: 'Envia sinal automático ao detectar intrusos',
+      meshSyncTitle: 'Sincronização Multi-Orb (Sim)', meshSyncHelp: 'Compartilha listas com outros AEGIS ORB no sim',
+      discordTitle: 'DISCORD WEBHOOK (ALERTAS AO VIVO)', discordHelp: 'Cole a URL do seu Webhook do Discord para receber alertas no celular ou PC (100% grátis, direto do LSL).',
+      saveWebhook: 'SALVAR WEBHOOK', testWebhook: 'ENVIAR TESTE',
+      alIntruders: 'Alertar intrusos e expulsões', alLurkers: 'Alertar espiões na borda', alShields: 'Alertar bloqueios Anti-Lag / Idade',
+      eventLog: 'REGISTRO DE EVENTOS (LOG)', clearBtn: 'LIMPAR',
+      meshNodesTitle: 'REDE DE NÓS / REPETIDORES (MULTI-ZONA / SKYBOX)', pairNode: '+ Vincular Nó',
+      scopeSim: 'SIM COMPLETO', scopeParcel: 'PARCELA COMPLETA', scopeNodes: 'MULTI-ZONA (NÓS)',
+      nodesHelp: 'Cada repetidor (AEGIS Node) protege apenas sua própria altura/caixa 3D. Controle aqui ou tocando diretamente cada nó.',
+      navDash: 'Painel', navRadar: 'Radar', navAccess: 'Acessos', navShields: 'Escudos', navAlerts: 'Discord / Log', navNodes: 'Nós',
       modes: {
         STANDBY: 'Em espera · Monitoramento passivo sem expulsões',
         ARMED: 'Proteção ativa · Aviso antes de expulsar intrusos',
@@ -1110,7 +1212,7 @@
     const warns = state.avatars.filter(a => a.status === 'WARNING' || a.status === 'INTRUDER').length;
     const lurks = state.avatars.filter(a => a.status === 'LURKER').length;
     document.getElementById('mAvatars').textContent = onParcel;
-    document.getElementById('mThreats').textContent = `${warns} alerta(s) · ${lurks} merodeador(es)`;
+    document.getElementById('mThreats').textContent = `${warns} alert(s) · ${lurks} lurker(s)`;
 
     el.innerHTML = state.avatars.map(a => {
       const cls = a.status === 'INTRUDER' ? 'threat' : a.status === 'WARNING' ? 'warn' : '';
@@ -1436,7 +1538,14 @@
     toast(`Repetidor N-${num} vinculado a la red AEGIS`);
   }
 
-  // INIT
+  // INIT (Apply buyer's real SL state)
+  document.getElementById('mEjected').textContent = state.ejectedCount;
+  document.getElementById('mZone').textContent = state.zone;
+  document.getElementById('selZone').value = state.zone;
+  document.getElementById('rngWarn').value = state.warnSec;
+  document.getElementById('lblWarn').textContent = state.warnSec + 's';
+  if (state.bellisseria) { document.getElementById('chkBellisseria').checked = true; toggleBellisseria(true); }
+
   setLang('en');
   renderPresence();
   renderNodes();
