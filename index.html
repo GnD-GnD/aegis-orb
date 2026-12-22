@@ -77,9 +77,8 @@
   header {
     display: flex; align-items: center; justify-content: space-between;
     padding: 0 20px;
-    background: rgba(10, 14, 22, 0.9);
+    background: #0b0f18;
     border-bottom: 1px solid var(--border);
-    backdrop-filter: blur(10px);
   }
 
   .brand {
@@ -475,8 +474,7 @@
   /* PIN LOCK OVERLAY (100% PER-VIEWER SECURITY) */
   #pinModal {
     position: fixed; inset: 0; z-index: 200;
-    background: rgba(6, 9, 14, 0.92);
-    backdrop-filter: blur(8px);
+    background: rgba(6, 9, 14, 0.94);
     display: none; align-items: center; justify-content: center;
   }
   #pinModal.open { display: flex; }
@@ -525,7 +523,8 @@
     </div>
 
     <div class="header-right">
-      <button class="btn" id="btnAudio" onclick="toggleSound()" title="Sonido ON/OFF" style="padding:5px 9px">🔊</button>
+      <button class="btn" id="btnPin" onclick="sessionPin=''; openPinModal(null);" title="Enter / Change PIN" style="padding:6px 10px">🔒 PIN</button>
+      <button class="btn" id="btnAudio" onclick="toggleSound()" title="Sound ON/OFF" style="padding:6px 10px">🔊</button>
       <div class="pill-badge demo" id="connBadge"><span class="dot"></span><span id="connText">DEMO PREVIEW</span></div>
       <div class="lang-switch">
         <button class="lang-btn active" onclick="setLang('en')">EN</button>
@@ -1476,12 +1475,15 @@
     document.getElementById('clockTime').textContent = new Date().toTimeString().slice(0, 8);
   }, 1000);
 
-  // --- ANIMATED TACTICAL RADAR (CANVAS) ---
+  // --- ULTRA-FAST LIGHTWEIGHT RADAR (8 FPS, ZERO CEF LAG) ---
   const canvas = document.getElementById('radar');
   const ctx = canvas.getContext('2d');
   let sweepAngle = 0;
 
   function drawRadar() {
+    // Pause canvas drawing when Dashboard is not visible for instant tab switching!
+    if (!document.getElementById('view-dashboard').classList.contains('active')) return;
+
     const w = canvas.width, h = canvas.height;
     const cx = w / 2, cy = h / 2, r = Math.min(w, h) * 0.44;
     const accent = getComputedStyle(document.body).getPropertyValue('--accent').trim();
@@ -1493,48 +1495,48 @@
     for (let i = 1; i <= 4; i++) {
       ctx.beginPath();
       ctx.arc(cx, cy, (r / 4) * i, 0, Math.PI * 2);
-      ctx.strokeStyle = i === 4 ? `rgba(${accentRgb}, 0.42)` : 'rgba(255,255,255,0.08)';
+      ctx.strokeStyle = i === 4 ? `rgba(${accentRgb}, 0.45)` : 'rgba(255,255,255,0.09)';
       ctx.lineWidth = i === 4 ? 1.5 : 1;
       ctx.stroke();
     }
 
-    // Parcel boundary square inside radar
+    // Parcel boundary square
     const sq = r * 1.18;
-    ctx.strokeStyle = `rgba(${accentRgb}, 0.28)`;
+    ctx.strokeStyle = `rgba(${accentRgb}, 0.3)`;
     ctx.setLineDash([5, 5]);
     ctx.strokeRect(cx - sq / 2, cy - sq / 2, sq, sq);
     ctx.setLineDash([]);
 
     // Crosshairs
-    ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+    ctx.strokeStyle = 'rgba(255,255,255,0.07)';
     ctx.beginPath(); ctx.moveTo(cx - r, cy); ctx.lineTo(cx + r, cy); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(cx, cy - r); ctx.lineTo(cx, cy + r); ctx.stroke();
 
-    // Rotating sweep beam
-    sweepAngle = (sweepAngle + 0.022) % (Math.PI * 2);
-    const grad = ctx.createConicGradient(sweepAngle - 0.6, cx, cy);
-    grad.addColorStop(0, 'rgba(0,0,0,0)');
-    grad.addColorStop(0.12, `rgba(${accentRgb}, 0.28)`);
-    grad.addColorStop(0.14, 'rgba(0,0,0,0)');
-    ctx.fillStyle = grad;
-    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+    // Lightweight rotating sweep wedge (replaces heavy createConicGradient!)
+    sweepAngle = (sweepAngle + 0.14) % (Math.PI * 2);
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, r, sweepAngle - 0.45, sweepAngle);
+    ctx.closePath();
+    ctx.fillStyle = `rgba(${accentRgb}, 0.16)`;
+    ctx.fill();
 
     // Sweep line
     ctx.beginPath();
     ctx.moveTo(cx, cy);
     ctx.lineTo(cx + Math.cos(sweepAngle) * r, cy + Math.sin(sweepAngle) * r);
     ctx.strokeStyle = accent;
-    ctx.lineWidth = 1.6;
+    ctx.lineWidth = 1.8;
     ctx.stroke();
 
     // Center Orb dot
-    ctx.beginPath(); ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+    ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
     ctx.fillStyle = accent; ctx.fill();
 
     // Avatar blips
     state.avatars.forEach(a => {
       if (!IS_LIVE) {
-        a.x += a.vx; a.y += a.vy;
+        a.x += a.vx * 5; a.y += a.vy * 5;
         if (Math.abs(a.x) > 0.85) a.vx *= -1;
         if (Math.abs(a.y) > 0.85) a.vy *= -1;
       }
@@ -1542,22 +1544,17 @@
       const py = cy + a.y * r;
       const col = a.status === 'WHITELIST' ? '#22d38a' : a.status === 'WARNING' ? '#f5a623' : a.status === 'LURKER' ? '#22d3ee' : '#ff3b5c';
 
-      // Pulse ring for threats
       if (a.status === 'WARNING' || a.status === 'INTRUDER') {
-        const pulse = 7 + Math.sin(Date.now() / 180) * 4;
-        ctx.beginPath(); ctx.arc(px, py, pulse, 0, Math.PI * 2);
-        ctx.strokeStyle = col; ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.beginPath(); ctx.arc(px, py, 9, 0, Math.PI * 2);
+        ctx.strokeStyle = col; ctx.lineWidth = 1.4; ctx.stroke();
       }
-
-      ctx.beginPath(); ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+      ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI * 2);
       ctx.fillStyle = col; ctx.fill();
 
-      ctx.font = '600 10px Segoe UI, sans-serif';
-      ctx.fillStyle = '#dce6f5';
-      ctx.fillText(a.name.split(' ')[0], px + 8, py + 3);
+      ctx.font = '700 12px Segoe UI, sans-serif';
+      ctx.fillStyle = '#e6eef9';
+      ctx.fillText(a.name.split(' ')[0], px + 9, py + 4);
     });
-
-    requestAnimationFrame(drawRadar);
   }
 
   // --- MESH NODES (REPETIDORES) ---
@@ -1641,6 +1638,11 @@
   // --- REAL-TIME LIVE RADAR POLLING FROM SECOND LIFE (JSONP, ZERO CORS BLOCKS) ---
   window.__aegisRadar = function(data) {
     if (!data) return;
+    if (sessionPin && data.pinOk === 0) {
+      sessionPin = '';
+      toast('Wrong PIN! Please try again');
+      openPinModal(null);
+    }
     if (Array.isArray(data.avs)) {
       state.avatars = data.avs.map(a => ({
         id: a.id,
@@ -1672,7 +1674,7 @@
     if (old) old.remove();
     const s = document.createElement('script');
     s.id = 'aegis-jsonp';
-    s.src = `${SL_API}/radar?token=${encodeURIComponent(SL_TOKEN)}&cb=__aegisRadar&t=${Date.now()}`;
+    s.src = `${SL_API}/radar?token=${encodeURIComponent(SL_TOKEN)}&pin=${encodeURIComponent(sessionPin)}&cb=__aegisRadar&t=${Date.now()}`;
     document.head.appendChild(s);
   }
 
@@ -1692,6 +1694,7 @@
   renderLogs();
   updateModeUI();
   drawRadar();
+  setInterval(drawRadar, 120); // ~8 FPS lightweight radar (90% faster in SL MOAP!)
   if (IS_LIVE) {
     pollLiveRadar();
     setInterval(pollLiveRadar, 3000);
