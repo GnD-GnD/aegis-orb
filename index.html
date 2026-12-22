@@ -30,6 +30,7 @@
   body[data-mode="LOCKDOWN"] { --accent: #ff3b5c; --accent-rgb: 255, 59, 92; }
 
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+  input, textarea, select { user-select: text !important; -webkit-user-select: text !important; cursor: text; }
 
   html, body {
     width: 100%; height: 100%;
@@ -1425,17 +1426,26 @@
   function addUser() {
     const inp = document.getElementById('addUserInput');
     const raw = inp.value.trim();
-    if (!raw) return;
+    if (!raw) {
+      if (IS_LIVE) {
+        // Open native Second Life llTextBox (super easy Ctrl+V / typing!)
+        sendCmd('PROMPT_LIST_ADD', { list: state.accessTab });
+        toast(`Opening SL text box to add to ${state.accessTab}...`);
+      } else {
+        toast('Type a username first');
+      }
+      return;
+    }
     const names = raw.split(',').map(s => s.trim()).filter(Boolean);
     names.forEach(n => {
-      if (state.accessTab === 'passes') state.lists.passes.unshift({ name: n, expires: '24h restantes' });
+      if (state.accessTab === 'passes') state.lists.passes.unshift({ name: n, expires: '24h left' });
       else if (!state.lists[state.accessTab].includes(n)) state.lists[state.accessTab].unshift(n);
     });
     sendCmd('LIST_ADD', { list: state.accessTab, names });
-    addLog(`Añadido a ${state.accessTab}: ${names.join(', ')}`);
+    addLog(`Added to ${state.accessTab}: ${names.join(', ')}`);
     inp.value = '';
     renderAccess();
-    toast(`Guardado en ${state.accessTab}`);
+    toast(`Saved to ${state.accessTab}`);
   }
 
   function removeAccess(idx) {
@@ -1447,8 +1457,13 @@
   // --- DISCORD & LOGS ---
   function saveDiscord() {
     const url = document.getElementById('discordUrl').value.trim();
+    if (!url && IS_LIVE) {
+      sendCmd('PROMPT_DISCORD');
+      toast('Opening SL text box to paste Discord Webhook...');
+      return;
+    }
     sendCmd('SET_DISCORD', { url });
-    toast(url ? 'Webhook de Discord guardado en LinksetData' : 'Webhook desactivado');
+    toast(url ? 'Discord Webhook saved in LinksetData' : 'Webhook disabled');
   }
   function testDiscord() {
     sendCmd('TEST_DISCORD');
