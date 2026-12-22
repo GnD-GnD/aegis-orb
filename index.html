@@ -459,6 +459,25 @@
   }
   .nav-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2.2; }
 
+  .list-empty { padding: 18px; text-align: center; color: #9db0cc; font-size: 15px; border: 1.5px dashed rgba(255,255,255,0.16); border-radius: 12px; }
+  .chip-time { color: var(--accent); font-size: 13px; margin-left: 10px; font-weight: 700; }
+  .chip-owner { font-size: 12px; font-weight: 800; letter-spacing: 1px; color: var(--accent); border: 1.5px solid var(--accent); border-radius: 8px; padding: 4px 10px; }
+  .input-row .kb-open { width: 64px; flex: 0 0 64px; font-size: 22px; padding: 0; }
+
+  /* ON-SCREEN KEYBOARD (works even when the viewer does not route typing into the media) */
+  #kbModal { position: fixed; inset: 0; z-index: 210; background: rgba(6, 9, 14, 0.97); display: none; align-items: center; justify-content: center; }
+  #kbModal.open { display: flex; }
+  .kb-box { width: 94%; max-width: 900px; padding: 16px; background: #101622; border: 2px solid var(--accent); border-radius: 16px; }
+  .kb-title { font-size: 15px; font-weight: 800; letter-spacing: 1.5px; color: var(--accent); margin-bottom: 8px; }
+  .kb-display { min-height: 54px; font-size: 26px; font-weight: 700; background: #080b10; border: 1.5px solid var(--border); border-radius: 10px; padding: 9px 14px; margin-bottom: 10px; word-break: break-all; color: #fff; }
+  .kb-display.ph { color: #5f708c; font-size: 17px; font-weight: 500; }
+  .kb-row { display: flex; gap: 6px; margin-bottom: 6px; justify-content: center; }
+  .kb-key { flex: 1; max-width: 76px; padding: 13px 0; font-size: 22px; font-weight: 800; background: #182233; border: 1.5px solid rgba(255,255,255,0.14); color: #fff; border-radius: 10px; cursor: pointer; }
+  .kb-key:hover { background: rgba(var(--accent-rgb), 0.28); border-color: var(--accent); }
+  .kb-wide { max-width: none; font-size: 15px; }
+  .kb-ok { background: rgba(var(--accent-rgb), 0.28); border-color: var(--accent); color: var(--accent); }
+  .kb-red { color: #ff7a92; }
+
   /* TOAST */
   #toast {
     position: fixed; bottom: 68px; left: 50%; transform: translateX(-50%) translateY(20px);
@@ -644,9 +663,11 @@
           <button class="subtab" onclick="setAccessTab('passes', this)" data-i18n="tempPasses">Temp Passes</button>
         </div>
         <div class="input-row">
-          <input type="text" id="addUserInput" placeholder="Username (online or offline, comma-separated)...">
+          <input type="text" id="addUserInput" data-i18n-ph="inputPh" placeholder="Username, e.g. firstname.lastname" onclick="this.focus()" autocomplete="off">
+          <button class="btn kb-open" onclick="openAddKeyboard()" title="On-screen keyboard">⌨</button>
           <button class="btn btn-accent" onclick="addUser()" data-i18n="addBtn">ADD</button>
         </div>
+        <div class="setting-help" data-i18n="accessHint" style="margin:-4px 0 10px">Tip: ⌨ opens an on-screen keyboard · ADD with an empty field opens the Second Life text box</div>
         <div class="scroll-list" id="accessList"></div>
       </div>
 
@@ -795,8 +816,9 @@
         <div class="card-header"><span class="card-title" data-i18n="discordTitle">DISCORD WEBHOOK (LIVE ALERTS)</span></div>
         <div class="setting-help" style="margin-bottom:8px" data-i18n="discordHelp">Paste your Discord Webhook URL to receive instant alerts on your phone or PC (100% free, native from LSL).</div>
         <div class="input-row">
-          <input type="url" id="discordUrl" placeholder="https://discord.com/api/webhooks/...">
+          <input type="url" id="discordUrl" placeholder="https://discord.com/api/webhooks/..." onclick="this.focus()">
         </div>
+        <div class="setting-help" style="margin:-6px 0 10px">Tip: click SAVE WEBHOOK with an empty field to paste easily via Second Life text box (Ctrl+V).</div>
         <div class="btn-group" style="margin-bottom:14px">
           <button class="btn btn-accent" onclick="saveDiscord()" data-i18n="saveWebhook">SAVE WEBHOOK</button>
           <button class="btn" onclick="testDiscord()" data-i18n="testWebhook">SEND TEST</button>
@@ -880,6 +902,15 @@
 </div>
 
 <div id="toast"></div>
+
+<!-- ON-SCREEN KEYBOARD -->
+<div id="kbModal">
+  <div class="kb-box">
+    <div class="kb-title" id="kbTitle">ADD USER</div>
+    <div class="kb-display ph" id="kbDisplay"></div>
+    <div id="kbRows"></div>
+  </div>
+</div>
 
 <!-- OWNER PIN KEYPAD MODAL -->
 <div id="pinModal">
@@ -1107,6 +1138,61 @@
     }
   };
 
+  // --- EXTRA TRANSLATIONS (dynamic lists, keyboard, security messages) ---
+  Object.assign(i18n.en, {
+    age: 'Age', scriptsLbl: 'Scripts', authorized: 'Authorized', remove: 'Remove', revoke: 'Revoke',
+    warnTag: 'WARN', allow: 'Allow', pass: 'Pass', alertsLbl: 'alert(s)', lurkersLbl: 'lurker(s)',
+    nobody: 'No avatars detected nearby',
+    lockedList: 'Enter your PIN (\ud83d\udd12 PIN button) to load this list', emptyList: 'This list is empty',
+    moreItems: '+ more entries not shown',
+    inputPh: 'Username, e.g. firstname.lastname',
+    accessHint: 'Tip: \u2328 opens an on-screen keyboard \u00b7 ADD with an empty field opens the Second Life text box',
+    kbAddTo: 'ADD TO', kbSpace: 'SPACE', kbClear: 'CLEAR', kbCancel: 'CANCEL', kbOk: 'ADD',
+    kbHint: 'Type the username\u2026 (comma for several)',
+    openingBox: 'Opening the Second Life text box\u2026', typeFirst: 'Type a username first',
+    listLbl: 'List', modeLbl: 'Mode',
+    noNodes: 'No AEGIS Node paired yet. Rez an AEGIS Node Repeater in this region.',
+    lockedOutMsg: 'LOCKED for 1 hour (3 wrong PINs). Owner: touch the metal frame \u2192 Reset PIN',
+    unlockedMsg: 'Unlocked \u2713', wrongPin: 'Wrong PIN'
+  });
+  Object.assign(i18n.es, {
+    age: 'Edad', scriptsLbl: 'Scripts', authorized: 'Autorizado', remove: 'Quitar', revoke: 'Revocar',
+    warnTag: 'AVISO', allow: 'Permitir', pass: 'Pase', alertsLbl: 'alerta(s)', lurkersLbl: 'merodeador(es)',
+    nobody: 'No hay avatares cerca',
+    lockedList: 'Ingresa tu PIN (bot\u00f3n \ud83d\udd12 PIN) para cargar esta lista', emptyList: 'Esta lista est\u00e1 vac\u00eda',
+    moreItems: '+ hay m\u00e1s entradas sin mostrar',
+    inputPh: 'Usuario, ej. nombre.apellido',
+    accessHint: 'Tip: \u2328 abre un teclado en pantalla \u00b7 AGREGAR con el campo vac\u00edo abre la caja de texto de Second Life',
+    kbAddTo: 'AGREGAR A', kbSpace: 'ESPACIO', kbClear: 'BORRAR', kbCancel: 'CANCELAR', kbOk: 'AGREGAR',
+    kbHint: 'Escribe el usuario\u2026 (coma para varios)',
+    openingBox: 'Abriendo la caja de texto de Second Life\u2026', typeFirst: 'Escribe primero un usuario',
+    listLbl: 'Lista', modeLbl: 'Modo',
+    noNodes: 'A\u00fan no hay AEGIS Nodes vinculados. Coloca un AEGIS Node Repeater en esta regi\u00f3n.',
+    lockedOutMsg: 'BLOQUEADO 1 hora (3 PIN incorrectos). Due\u00f1o: toca el marco \u2192 Reset PIN',
+    unlockedMsg: 'Desbloqueado \u2713', wrongPin: 'PIN incorrecto'
+  });
+  Object.assign(i18n.pt, {
+    age: 'Idade', scriptsLbl: 'Scripts', authorized: 'Autorizado', remove: 'Remover', revoke: 'Revogar',
+    warnTag: 'AVISO', allow: 'Permitir', pass: 'Passe', alertsLbl: 'alerta(s)', lurkersLbl: 'espi\u00e3o(\u00f5es)',
+    nobody: 'Nenhum avatar por perto',
+    lockedList: 'Digite seu PIN (bot\u00e3o \ud83d\udd12 PIN) para carregar esta lista', emptyList: 'Esta lista est\u00e1 vazia',
+    moreItems: '+ h\u00e1 mais entradas n\u00e3o exibidas',
+    inputPh: 'Usu\u00e1rio, ex. nome.sobrenome',
+    accessHint: 'Dica: \u2328 abre um teclado na tela \u00b7 ADICIONAR com o campo vazio abre a caixa de texto do Second Life',
+    kbAddTo: 'ADICIONAR EM', kbSpace: 'ESPA\u00c7O', kbClear: 'LIMPAR', kbCancel: 'CANCELAR', kbOk: 'ADICIONAR',
+    kbHint: 'Digite o usu\u00e1rio\u2026 (v\u00edrgula para v\u00e1rios)',
+    openingBox: 'Abrindo a caixa de texto do Second Life\u2026', typeFirst: 'Digite um usu\u00e1rio primeiro',
+    listLbl: 'Lista', modeLbl: 'Modo',
+    noNodes: 'Nenhum AEGIS Node vinculado ainda. Coloque um AEGIS Node Repeater nesta regi\u00e3o.',
+    lockedOutMsg: 'BLOQUEADO por 1 hora (3 PINs errados). Dono: toque na moldura \u2192 Reset PIN',
+    unlockedMsg: 'Desbloqueado \u2713', wrongPin: 'PIN incorreto'
+  });
+
+  function tr(key) { return (i18n[state.lang] && i18n[state.lang][key]) || i18n.en[key] || key; }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
   function setLang(l) {
     state.lang = l;
     document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.textContent.toLowerCase() === l));
@@ -1114,7 +1200,12 @@
       const k = el.getAttribute('data-i18n');
       if (i18n[l][k]) el.textContent = i18n[l][k];
     });
+    document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = tr(el.getAttribute('data-i18n-ph')); });
     updateModeUI();
+    renderPresence();
+    renderAccess();
+    renderNodes();
+    buildKeyboard();
   }
 
   // --- COMMAND DISPATCHER WITH SERVER-VERIFIED OWNER 4-DIGIT PIN (MAX 3 TRIES -> 1H LOCK) ---
@@ -1159,6 +1250,7 @@
     sessionPin = pinBuffer;
     document.getElementById('pinModal').classList.remove('open');
     toast('PIN sent to AEGIS ORB');
+    setTimeout(pollLiveRadar, 150);
     if (pendingCmd) {
       const c = pendingCmd;
       pendingCmd = null;
@@ -1209,7 +1301,7 @@
     soundEnabled = !soundEnabled;
     document.getElementById('btnAudio').textContent = soundEnabled ? '🔊' : '🔇';
     if (soundEnabled) playSfx('CLICK');
-    toast(soundEnabled ? 'Sonidos activados' : 'Sonidos silenciados');
+    toast(soundEnabled ? 'Sounds on' : 'Sounds muted');
   }
 
   // --- NAVIGATION ---
@@ -1219,6 +1311,8 @@
     document.getElementById('view-' + id).classList.add('active');
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
+    if (id === 'access') pollLists();
+    else if (id === 'nodes') pollLists('nodes');
   }
 
   // --- MODE CONTROL ---
@@ -1226,7 +1320,7 @@
     if (state.mode === 'LOCKDOWN') {
       const target = state.prevMode && state.prevMode !== 'LOCKDOWN' ? state.prevMode : 'ARMED';
       setMode(target, true);
-      toast(`LOCKDOWN desactivado → ${target}`);
+      toast(`LOCKDOWN released → ${target}`);
     } else {
       state.prevMode = state.mode;
       setMode('LOCKDOWN');
@@ -1235,14 +1329,14 @@
 
   function setMode(mode, fromUnlock = false) {
     if (mode === 'LOCKDOWN' && state.bellisseria) {
-      toast('Modo Bellisseria activo: Lockdown instantáneo bloqueado por covenant (≥15s)');
+      toast('Bellisseria Mode is on: instant Lockdown is blocked by the Linden Home covenant');
       return;
     }
     if (mode !== 'LOCKDOWN') state.prevMode = mode;
     state.mode = mode;
     updateModeUI();
     playSfx(fromUnlock ? 'UNLOCK' : mode);
-    addLog(`Modo cambiado a ${mode}`);
+    addLog(`Mode changed to ${mode}`);
     sendCmd('SET_MODE', { mode });
     toast(`AEGIS ORB → ${mode}`);
   }
@@ -1271,7 +1365,7 @@
       if (state.mode === 'LOCKDOWN') setMode('ARMED');
       document.getElementById('mBellisseria').textContent = 'Bellisseria Mode: ON ✓';
       document.getElementById('mBellisseria').style.color = 'var(--success)';
-      toast('Modo Linden Home / Bellisseria activado (100% Covenant Safe)');
+      toast('Linden Home / Bellisseria Mode enabled (100% covenant safe)');
     } else {
       rng.min = 0;
       selAction.disabled = false;
@@ -1286,7 +1380,7 @@
     state.zone = document.getElementById('selZone').value;
     document.getElementById('mZone').textContent = state.zone;
     sendCmd('SET_ZONE', { zone: state.zone });
-    toast(`Zona actualizada: ${state.zone}`);
+    toast(`Zone updated: ${state.zone}`);
   }
 
   function updateWarn(val) {
@@ -1298,7 +1392,7 @@
   function updateHeight() {
     state.zMin = document.getElementById('zMin').value;
     state.zMax = document.getElementById('zMax').value;
-    document.getElementById('mHeight').textContent = `Altura Z: ${state.zMin}m – ${state.zMax}m`;
+    document.getElementById('mHeight').textContent = `Z: ${state.zMin}m – ${state.zMax}m`;
     sendCmd('SET_HEIGHT', { zMin: state.zMin, zMax: state.zMax });
   }
 
@@ -1309,8 +1403,8 @@
 
   function triggerHologram() {
     sendCmd('SHOW_HOLOGRAM');
-    toast('Proyectando Holograma 3D de perímetro (30s)...');
-    addLog('Holograma 3D de zona activado (30s)');
+    toast('Projecting the 3D perimeter hologram (30s)...');
+    addLog('3D zone hologram activated (30s)');
   }
 
   // --- PRESENCE LIST ---
@@ -1320,25 +1414,32 @@
     const warns = state.avatars.filter(a => a.status === 'WARNING' || a.status === 'INTRUDER').length;
     const lurks = state.avatars.filter(a => a.status === 'LURKER').length;
     document.getElementById('mAvatars').textContent = onParcel;
-    document.getElementById('mThreats').textContent = `${warns} alert(s) · ${lurks} lurker(s)`;
+    document.getElementById('mThreats').textContent = `${warns} ${tr('alertsLbl')} \u00b7 ${lurks} ${tr('lurkersLbl')}`;
 
+    if (!state.avatars.length) {
+      el.innerHTML = `<div class="list-empty">${esc(tr('nobody'))}</div>`;
+      return;
+    }
     el.innerHTML = state.avatars.map(a => {
       const cls = a.status === 'INTRUDER' ? 'threat' : a.status === 'WARNING' ? 'warn' : '';
       const tagCls = a.status === 'WHITELIST' ? 'tag-ok' : a.status === 'WARNING' ? 'tag-warn' : a.status === 'LURKER' ? 'tag-lurk' : 'tag-danger';
-      const statusTxt = a.status === 'WARNING' ? `AVISO ${a.countdown || 12}s` : a.status;
+      const statusTxt = a.status === 'WARNING' ? (a.countdown ? `${tr('warnTag')} ${a.countdown}s` : tr('warnTag')) : a.status;
+      const ageTxt = (typeof a.age === 'number') ? `${tr('age')}: ${a.age}d \u00b7 ` : '';
+      const isAuth = a.status === 'WHITELIST';
       return `
         <div class="avatar-row ${cls}">
           <div>
-            <div class="avatar-name">${a.name}</div>
-            <div class="avatar-meta">Edad: ${a.age}d · Scripts: ${a.mem} MB</div>
+            <div class="avatar-name">${esc(a.name)}</div>
+            <div class="avatar-meta">${ageTxt}${tr('scriptsLbl')}: ${a.mem} MB</div>
           </div>
-          <div><span class="tag ${tagCls}">${statusTxt}</span></div>
-          <div style="font-size:12px; color:var(--muted)">${a.dist}m · Z:${a.z}m</div>
-          <div style="font-size:11px; color:${a.mem > 20 ? 'var(--danger)' : 'var(--success)'}">${a.mem > 20 ? 'HIGH LAG' : 'OK'}</div>
+          <div><span class="tag ${tagCls}">${esc(statusTxt)}</span></div>
+          <div style="font-size:14px; color:#9db0cc">${a.dist}m \u00b7 Z:${a.z}m</div>
+          <div style="font-size:12px; font-weight:700; color:${a.mem > 20 ? 'var(--danger)' : 'var(--success)'}">${a.mem > 20 ? 'HIGH LAG' : 'OK'}</div>
           <div class="btn-group">
-            ${a.status !== 'WHITELIST' ? `<button class="btn btn-success" onclick="quickAllow('${a.id}')">+ Allow</button>` : ''}
-            ${a.status !== 'WHITELIST' ? `<button class="btn" onclick="quickPass('${a.id}')">1h Pass</button>` : ''}
-            ${a.status !== 'WHITELIST' ? `<button class="btn btn-danger" onclick="quickEject('${a.id}')">Eject</button>` : '<span style="font-size:11px;color:var(--muted)">Autorizado</span>'}
+            ${isAuth ? `<span style="font-size:13px;color:#9db0cc">${esc(tr('authorized'))}</span>` : `
+              <button class="btn btn-success" onclick="quickAllow('${esc(a.id)}')">+ ${esc(tr('allow'))}</button>
+              <button class="btn" onclick="quickPass('${esc(a.id)}')">1h ${esc(tr('pass'))}</button>
+              <button class="btn btn-danger" onclick="quickEject('${esc(a.id)}')">Eject</button>`}
           </div>
         </div>
       `;
@@ -1350,21 +1451,21 @@
     if (!av) return;
     av.status = 'WHITELIST';
     if (!state.lists.whitelist.includes(av.name)) state.lists.whitelist.unshift(av.name);
-    addLog(`Añadido a Whitelist: ${av.name}`);
+    addLog(`Added to Whitelist: ${av.name}`);
     sendCmd('WHITELIST_ADD', { id: av.id, name: av.name });
     renderPresence(); renderAccess();
-    toast(`${av.name} añadido a Whitelist`);
+    toast(`${av.name} added to Whitelist`);
   }
 
   function quickPass(id) {
     const av = state.avatars.find(a => a.id === id);
     if (!av) return;
     av.status = 'WHITELIST';
-    state.lists.passes.unshift({ name: av.name, expires: '59m restantes' });
-    addLog(`Pase temporal (1h) otorgado a ${av.name}`);
+    state.lists.passes.unshift({ name: av.name, expires: '59m left' });
+    addLog(`Temp pass (1h) granted to ${av.name}`);
     sendCmd('PASS_ADD', { id: av.id, name: av.name, minutes: 60 });
     renderPresence(); renderAccess();
-    toast(`Pase de 1h creado para ${av.name}`);
+    toast(`1h pass created for ${av.name}`);
   }
 
   function quickEject(id) {
@@ -1373,11 +1474,11 @@
     state.avatars = state.avatars.filter(a => a.id !== id);
     state.ejectedCount++;
     document.getElementById('mEjected').textContent = state.ejectedCount;
-    addLog(`Expulsado manualmente: ${av.name} (${state.action})`);
+    addLog(`Manually removed: ${av.name} (${state.action})`);
     playSfx('EJECT');
     sendCmd('EJECT', { id: av.id, name: av.name });
     renderPresence();
-    toast(`${av.name} expulsado de la parcela`);
+    toast(`${av.name} removed from the parcel`);
   }
 
   function simIntruder() {
@@ -1389,35 +1490,52 @@
       countdown: state.warnSec, x: (Math.random() - 0.5) * 1.1, y: (Math.random() - 0.5) * 1.1,
       vx: (Math.random() - 0.5) * 0.004, vy: (Math.random() - 0.5) * 0.004
     });
-    addLog(`Intruso detectado: ${n} (Edad: 2 días · Aviso ${state.warnSec}s)`);
+    addLog(`Intruder detected: ${n} (Age: 2 days · Warning ${state.warnSec}s)`);
     playSfx('WARN');
     renderPresence();
-    toast(`Alerta: ${n} entró a la parcela`);
+    toast(`Alert: ${n} entered the parcel`);
   }
 
-  // --- ACCESS LISTS ---
+  // --- ACCESS LISTS (LIVE = real LinksetData lists from the console / DEMO = local sample data) ---
+  let liveItems = [];
+  let liveMore = false;
+
   function setAccessTab(tab, btn) {
     state.accessTab = tab;
     document.querySelectorAll('.subtab').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
+    liveItems = [];
     renderAccess();
+    pollLists();
   }
 
   function renderAccess() {
     const el = document.getElementById('accessList');
+    if (IS_LIVE) {
+      if (!sessionPin) { el.innerHTML = `<div class="list-empty">${esc(tr('lockedList'))}</div>`; return; }
+      if (!liveItems.length) { el.innerHTML = `<div class="list-empty">${esc(tr('emptyList'))}</div>`; return; }
+      const isPass = state.accessTab === 'passes';
+      el.innerHTML = liveItems.map(it => `
+        <div class="list-chip">
+          <div><strong>${esc(it.n)}</strong>${isPass ? `<span class="chip-time">${it.m}m</span>` : ''}</div>
+          ${it.o ? '<span class="chip-owner">OWNER</span>'
+                 : `<button class="btn btn-danger" onclick="removeLive('${esc(it.id)}')">${esc(tr(isPass ? 'revoke' : 'remove'))}</button>`}
+        </div>`).join('') + (liveMore ? `<div class="list-empty">${esc(tr('moreItems'))}</div>` : '');
+      return;
+    }
     const list = state.lists[state.accessTab];
     if (state.accessTab === 'passes') {
       el.innerHTML = list.map((p, i) => `
         <div class="list-chip">
-          <div><strong>${p.name}</strong> <span style="color:var(--accent);font-size:11px;margin-left:8px">${p.expires}</span></div>
-          <button class="btn btn-danger" onclick="removeAccess(${i})">Revocar</button>
+          <div><strong>${esc(p.name)}</strong> <span class="chip-time">${esc(p.expires)}</span></div>
+          <button class="btn btn-danger" onclick="removeAccess(${i})">${esc(tr('revoke'))}</button>
         </div>
       `).join('');
     } else {
       el.innerHTML = list.map((name, i) => `
         <div class="list-chip">
-          <span>${name}</span>
-          <button class="btn btn-danger" onclick="removeAccess(${i})">Quitar</button>
+          <span>${esc(name)}</span>
+          <button class="btn btn-danger" onclick="removeAccess(${i})">${esc(tr('remove'))}</button>
         </div>
       `).join('');
     }
@@ -1428,30 +1546,89 @@
     const raw = inp.value.trim();
     if (!raw) {
       if (IS_LIVE) {
-        // Open native Second Life llTextBox (super easy Ctrl+V / typing!)
+        // Native Second Life text box: always accepts typing and Ctrl+V
         sendCmd('PROMPT_LIST_ADD', { list: state.accessTab });
-        toast(`Opening SL text box to add to ${state.accessTab}...`);
+        toast(tr('openingBox'));
+        setTimeout(pollLists, 6000);
       } else {
-        toast('Type a username first');
+        toast(tr('typeFirst'));
       }
       return;
     }
     const names = raw.split(',').map(s => s.trim()).filter(Boolean);
-    names.forEach(n => {
-      if (state.accessTab === 'passes') state.lists.passes.unshift({ name: n, expires: '24h left' });
-      else if (!state.lists[state.accessTab].includes(n)) state.lists[state.accessTab].unshift(n);
-    });
+    if (!IS_LIVE) {
+      names.forEach(n => {
+        if (state.accessTab === 'passes') state.lists.passes.unshift({ name: n, expires: '24h left' });
+        else if (!state.lists[state.accessTab].includes(n)) state.lists[state.accessTab].unshift(n);
+      });
+    }
     sendCmd('LIST_ADD', { list: state.accessTab, names });
     addLog(`Added to ${state.accessTab}: ${names.join(', ')}`);
     inp.value = '';
-    renderAccess();
     toast(`Saved to ${state.accessTab}`);
+    if (IS_LIVE) setTimeout(pollLists, 2500); else renderAccess();
   }
 
   function removeAccess(idx) {
     const removed = state.lists[state.accessTab].splice(idx, 1)[0];
     sendCmd('LIST_REMOVE', { list: state.accessTab, item: removed });
     renderAccess();
+  }
+
+  function removeLive(id) {
+    sendCmd('LIST_REMOVE', { list: state.accessTab, id });
+    liveItems = liveItems.filter(it => it.id !== id);
+    renderAccess();
+    setTimeout(pollLists, 1200);
+  }
+
+  // --- ON-SCREEN KEYBOARD (always works, even when the viewer does not route typing into the media) ---
+  let kbValue = '';
+  let kbDone = null;
+  const KB_ROWS = ['1234567890', 'qwertyuiop', 'asdfghjkl', 'zxcvbnm._-,'];
+
+  function buildKeyboard() {
+    const box = document.getElementById('kbRows');
+    if (!box) return;
+    box.innerHTML = KB_ROWS.map(r =>
+      `<div class="kb-row">${r.split('').map(c => `<button class="kb-key" onclick="kbKey('${c}')">${c}</button>`).join('')}</div>`
+    ).join('') + `
+      <div class="kb-row">
+        <button class="kb-key kb-wide" style="flex:2" onclick="kbKey(' ')">${esc(tr('kbSpace'))}</button>
+        <button class="kb-key kb-wide" onclick="kbBack()">\u232b</button>
+        <button class="kb-key kb-wide kb-red" onclick="kbClear()">${esc(tr('kbClear'))}</button>
+        <button class="kb-key kb-wide" onclick="kbCancel()">${esc(tr('kbCancel'))}</button>
+        <button class="kb-key kb-wide kb-ok" style="flex:1.4" onclick="kbOk()">${esc(tr('kbOk'))}</button>
+      </div>`;
+  }
+  function updateKbDisplay() {
+    const d = document.getElementById('kbDisplay');
+    d.textContent = kbValue || tr('kbHint');
+    d.classList.toggle('ph', !kbValue);
+  }
+  function openKb(title, done) {
+    kbValue = '';
+    kbDone = done;
+    document.getElementById('kbTitle').textContent = title;
+    buildKeyboard();
+    updateKbDisplay();
+    document.getElementById('kbModal').classList.add('open');
+  }
+  function kbKey(c) { if (kbValue.length < 80) { kbValue += c; updateKbDisplay(); } }
+  function kbBack() { kbValue = kbValue.slice(0, -1); updateKbDisplay(); }
+  function kbClear() { kbValue = ''; updateKbDisplay(); }
+  function kbCancel() { document.getElementById('kbModal').classList.remove('open'); kbDone = null; }
+  function kbOk() {
+    const v = kbValue.trim();
+    const cb = kbDone;
+    kbCancel();
+    if (v && cb) cb(v);
+  }
+  function openAddKeyboard() {
+    openKb(`${tr('kbAddTo')} ${state.accessTab.toUpperCase()}`, v => {
+      document.getElementById('addUserInput').value = v;
+      addUser();
+    });
   }
 
   // --- DISCORD & LOGS ---
@@ -1467,8 +1644,8 @@
   }
   function testDiscord() {
     sendCmd('TEST_DISCORD');
-    addLog('Prueba de Webhook enviada a Discord ✓');
-    toast('Alerta de prueba enviada a Discord ✓');
+    addLog('Webhook test sent to Discord ✓');
+    toast('Test alert sent to Discord ✓');
   }
   function addLog(msg) {
     const now = new Date().toTimeString().slice(0, 8);
@@ -1580,118 +1757,133 @@
     });
   }
 
-  // --- MESH NODES (REPETIDORES) ---
+  // --- MESH NODES (LIVE = real AEGIS Nodes announced by the repeaters / DEMO = samples) ---
   function setScope(scope, btn) {
     state.scope = scope;
     document.querySelectorAll('.scope-btn').forEach(b => b.classList.toggle('active', b === btn));
     document.getElementById('mZone').textContent = scope;
     document.getElementById('selZone').value = scope;
     sendCmd('SET_SCOPE', { scope });
-    addLog(`Cobertura global cambiada a: ${scope}`);
-    toast(`Cobertura → ${scope}`);
+    addLog(`Global coverage changed to: ${scope}`);
+    toast(`Coverage \u2192 ${scope}`);
   }
 
   function renderNodes() {
     const el = document.getElementById('nodesList');
-    el.innerHTML = state.nodes.map(n => {
+    if (!el) return;
+    if (IS_LIVE && !sessionPin) { el.innerHTML = `<div class="list-empty">${esc(tr('lockedList'))}</div>`; return; }
+    const main = state.nodes.find(n => n.id === 'MAIN');
+    if (IS_LIVE && main) { main.mode = state.mode; main.radius = state.scope; }
+
+    let out = state.nodes.map(n => {
+      const isMain = n.id === 'MAIN';
       const cls = n.mode === 'LOCKDOWN' ? 'is-lockdown' : n.mode === 'STANDBY' ? 'is-standby' : '';
       const tagCls = n.mode === 'ARMED' ? 'tag-warn' : n.mode === 'LOCKDOWN' ? 'tag-danger' : n.mode === 'SILENT' ? 'tag-lurk' : 'tag-ok';
+      const meta = [n.zRange ? 'Z: ' + n.zRange : '', n.radius || '', n.renter || ''].filter(Boolean).join(' \u00b7 ');
       return `
         <div class="node-card ${cls}">
           <div>
-            <div class="avatar-name">${n.name} <span style="font-size:12px;color:var(--accent);font-weight:700">[${n.id}]</span></div>
-            <div class="avatar-meta">Z: ${n.zRange} · ${n.radius} · ${n.renter}</div>
+            <div class="avatar-name">${esc(n.name)} <span style="font-size:12px;color:var(--accent);font-weight:700">[${esc(n.id)}]</span></div>
+            <div class="avatar-meta">${esc(meta)}</div>
           </div>
-          <div><span class="tag ${tagCls}">${n.mode}</span></div>
-          <div>
-            <button class="btn" onclick="toggleNodePolicy('${n.id}')">List: ${n.listPolicy}</button>
-          </div>
+          <div><span class="tag ${tagCls}">${esc(n.mode)}</span></div>
+          <div>${isMain && IS_LIVE ? '' : `<button class="btn" onclick="toggleNodePolicy('${esc(n.id)}')">${esc(tr('listLbl'))}: ${esc(n.listPolicy)}</button>`}</div>
           <div class="btn-group">
-            <button class="btn" onclick="cycleNodeMode('${n.id}')">Mode ↻</button>
-            <button class="btn btn-accent" onclick="nodeHolo('${n.id}')">Holo 3D</button>
+            <button class="btn" onclick="cycleNodeMode('${esc(n.id)}')">${esc(tr('modeLbl'))} \u21bb</button>
+            ${(isMain || !IS_LIVE) ? `<button class="btn btn-accent" onclick="nodeHolo('${esc(n.id)}')">Holo 3D</button>` : ''}
           </div>
         </div>
       `;
     }).join('');
+    if (IS_LIVE && state.nodes.length <= 1) out += `<div class="list-empty">${esc(tr('noNodes'))}</div>`;
+    el.innerHTML = out;
+  }
+
+  function applyLiveNodes(items) {
+    const main = {
+      id: 'MAIN', name: BUYER_PARCEL + ' \u00b7 Main Console', zRange: '', radius: state.scope,
+      mode: state.mode, listPolicy: 'GLOBAL', renter: BUYER_OWNER
+    };
+    state.nodes = [main].concat(items.map(n => ({
+      id: n.id, name: n.n, zRange: n.z, radius: '', mode: n.m, listPolicy: n.p, renter: ''
+    })));
+    renderNodes();
   }
 
   function cycleNodeMode(id) {
     const order = ['STANDBY', 'ARMED', 'SILENT', 'LOCKDOWN'];
     const n = state.nodes.find(x => x.id === id);
     if (!n) return;
-    n.mode = order[(order.indexOf(n.mode) + 1) % order.length];
+    const next = order[(order.indexOf(n.mode) + 1) % order.length];
+    if (IS_LIVE && id === 'MAIN') { setMode(next); renderNodes(); return; }
+    n.mode = next;
     sendCmd('NODE_MODE', { id, mode: n.mode });
-    addLog(`Nodo ${n.id} (${n.name}) → ${n.mode}`);
+    addLog(`Node ${n.id} (${n.name}) \u2192 ${n.mode}`);
     renderNodes();
-    toast(`${n.name} → ${n.mode}`);
+    toast(`${n.name} \u2192 ${n.mode}`);
+    if (IS_LIVE) setTimeout(() => pollLists('nodes'), 1500);
   }
 
   function toggleNodePolicy(id) {
     const n = state.nodes.find(x => x.id === id);
     if (!n) return;
-    n.listPolicy = n.listPolicy === 'GLOBAL' ? 'PROPIA' : 'GLOBAL';
+    n.listPolicy = n.listPolicy === 'GLOBAL' ? 'LOCAL' : 'GLOBAL';
     sendCmd('NODE_POLICY', { id, policy: n.listPolicy });
     renderNodes();
-    toast(`${n.name}: Lista ${n.listPolicy}`);
+    toast(`${n.name}: List ${n.listPolicy}`);
+    if (IS_LIVE) setTimeout(() => pollLists('nodes'), 1500);
   }
 
   function nodeHolo(id) {
+    if (IS_LIVE) { triggerHologram(); return; }
     const n = state.nodes.find(x => x.id === id);
-    sendCmd('NODE_HOLO', { id });
-    toast(`Holograma 3D activado en ${n ? n.name : id} (30s)`);
+    toast(`3D hologram activated on ${n ? n.name : id} (30s)`);
   }
 
   function addDemoNode() {
     const num = String(state.nodes.length).padStart(2, '0');
     const z = 3000 + state.nodes.length * 150;
     state.nodes.push({
-      id: 'N-' + num,
-      name: `Skybox Nueva #${num}`,
-      zRange: `${z}m – ${z + 60}m`,
-      radius: 'Caja 32×32m',
-      mode: 'ARMED',
-      listPolicy: 'GLOBAL',
-      renter: 'Sin inquilino'
+      id: 'N-' + num, name: `New Skybox #${num}`, zRange: `${z}m \u2013 ${z + 60}m`,
+      radius: 'Box 32\u00d732m', mode: 'ARMED', listPolicy: 'GLOBAL', renter: 'No renter'
     });
-    addLog(`Nuevo AEGIS Node vinculado: N-${num} (Z: ${z}m)`);
+    addLog(`New AEGIS Node paired: N-${num} (Z: ${z}m)`);
     renderNodes();
-    toast(`Repetidor N-${num} vinculado a la red AEGIS`);
+    toast(`Repeater N-${num} paired to the AEGIS network`);
   }
 
-  // --- REAL-TIME LIVE RADAR POLLING FROM SECOND LIFE (JSONP, ZERO CORS BLOCKS) ---
-  window.__aegisRadar = function(data) {
-    if (!data) return;
+  // --- LIVE DATA FROM SECOND LIFE (JSONP: runs inside the viewer's browser, no CORS issues) ---
+  let unlocked = false;
+  function viewActive(name) { return document.getElementById('view-' + name).classList.contains('active'); }
+
+  // Shared PIN handling for every data response. Returns true only when the PIN was accepted.
+  function handleAuth(data) {
     if (data.lockedOut) {
-      pinLockedOut = true;
-      sessionPin = '';
+      pinLockedOut = true; sessionPin = ''; unlocked = false;
       document.getElementById('pinModal').classList.remove('open');
-      toast('LOCKED for 1 hour (3 failed PINs)');
-    } else if (sessionPin && data.pinOk === 0) {
-      sessionPin = '';
-      pinFails++;
-      if (pinFails >= 3) {
-        pinLockedOut = true;
-        document.getElementById('pinModal').classList.remove('open');
-        toast('3 failed PIN attempts — LOCKED for 1 hour!');
-      } else {
-        toast(`Wrong PIN (${pinFails}/3) — try again`);
-        openPinModal(null);
-      }
-    } else if (sessionPin && data.pinOk === 1) {
-      pinFails = 0;
+      toast(tr('lockedOutMsg'));
+      return false;
     }
+    if (data.pinOk === 1) {
+      if (!unlocked) { unlocked = true; pinFails = 0; toast(tr('unlockedMsg')); pollLists(); }
+      return true;
+    }
+    unlocked = false;
+    if (sessionPin) {                       // a PIN was sent but the console rejected it
+      sessionPin = '';
+      pinFails = data.fails || (pinFails + 1);
+      toast(`${tr('wrongPin')} (${pinFails}/3)`);
+      openPinModal(null);
+    }
+    return false;
+  }
+
+  window.__aegisRadar = function(data) {
+    if (!data || !handleAuth(data)) return;
     if (Array.isArray(data.avs)) {
       state.avatars = data.avs.map(a => ({
-        id: a.id,
-        name: a.name,
-        status: a.status,
-        dist: a.dist,
-        z: a.z,
-        age: a.age || '—',
-        mem: a.mem || 0,
-        x: Number(a.x) || 0,
-        y: Number(a.y) || 0,
-        vx: 0, vy: 0
+        id: a.id, name: a.name, status: a.status, dist: a.dist, z: a.z,
+        mem: a.mem || 0, x: Number(a.x) || 0, y: Number(a.y) || 0, vx: 0, vy: 0
       }));
       renderPresence();
     }
@@ -1705,17 +1897,39 @@
     }
   };
 
-  function pollLiveRadar() {
-    if (!IS_LIVE) return;
-    const old = document.getElementById('aegis-jsonp');
+  window.__aegisLists = function(data) {
+    if (!data || !handleAuth(data)) return;
+    if (data.list === 'nodes') { applyLiveNodes(data.items || []); return; }
+    if (data.list === state.accessTab) {
+      liveItems = data.items || [];
+      liveMore = !!data.more;
+      renderAccess();
+    }
+  };
+
+  function jsonp(elId, query) {
+    const old = document.getElementById(elId);
     if (old) old.remove();
     const s = document.createElement('script');
-    s.id = 'aegis-jsonp';
-    s.src = `${SL_API}/radar?token=${encodeURIComponent(SL_TOKEN)}&pin=${encodeURIComponent(sessionPin)}&cb=__aegisRadar&t=${Date.now()}`;
+    s.id = elId;
+    s.src = `${SL_API}/${query}&t=${Date.now()}`;
     document.head.appendChild(s);
   }
 
+  function pollLiveRadar() {
+    if (!IS_LIVE || pinLockedOut || !sessionPin) return;
+    jsonp('aegis-jsonp', `radar?token=${encodeURIComponent(SL_TOKEN)}&pin=${encodeURIComponent(sessionPin)}&cb=__aegisRadar`);
+    if (viewActive('access')) pollLists();
+    else if (viewActive('nodes')) pollLists('nodes');
+  }
+
+  function pollLists(which) {
+    if (!IS_LIVE || pinLockedOut || !sessionPin) return;
+    jsonp('aegis-jsonp2', `lists?token=${encodeURIComponent(SL_TOKEN)}&pin=${encodeURIComponent(sessionPin)}&list=${encodeURIComponent(which || state.accessTab)}&cb=__aegisLists`);
+  }
+
   // INIT (Apply buyer's real SL state)
+  const UI_BUILD = '2026-12-22.4';
   document.getElementById('mEjected').textContent = state.ejectedCount;
   document.getElementById('mZone').textContent = state.zone;
   document.getElementById('selZone').value = state.zone;
@@ -1723,19 +1937,26 @@
   document.getElementById('lblWarn').textContent = state.warnSec + 's';
   document.getElementById('selAction').value = (state.action === 'BAN24' ? 'BAN1Y' : state.action);
   if (state.bellisseria) { document.getElementById('chkBellisseria').checked = true; toggleBellisseria(true); }
+  document.getElementById('parcelName').textContent =
+    (IS_LIVE ? BUYER_PARCEL.toUpperCase() : 'SMART SECURITY CONSOLE') + ' \u00b7 UI ' + UI_BUILD;
+
+  if (IS_LIVE) {
+    // In-world sounds are played by the LSL scripts; hide demo-only controls
+    soundEnabled = false;
+    document.getElementById('btnAudio').style.display = 'none';
+    document.querySelectorAll('[data-i18n="pairNode"]').forEach(el => { el.style.display = 'none'; });
+  }
 
   setLang('en');
-  renderPresence();
   renderNodes();
-  renderAccess();
   renderLogs();
-  updateModeUI();
   drawRadar();
-  setInterval(drawRadar, 120); // ~8 FPS lightweight radar (90% faster in SL MOAP!)
+  setInterval(drawRadar, 120);              // lightweight ~8 FPS radar
   if (IS_LIVE) {
-    pollLiveRadar();
     setInterval(pollLiveRadar, 3000);
+    setTimeout(() => openPinModal(null), 600);   // ask for the PIN as soon as the screen wakes
   }
 </script>
+
 </body>
 </html>
